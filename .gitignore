@@ -222,3 +222,5 @@ coverage.xml
 # Large PDFs and research papers
 darwin/infra/external/external/pcs-meta-repo/notebooks/**/*.pdf
 darwin/infra/external/external/pcs-meta-repo/papers/**/*.pdf
+# GraphML files with network data (can be large)
+*.graphml
