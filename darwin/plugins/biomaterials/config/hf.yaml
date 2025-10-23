@@ -1,0 +1,67 @@
+# Hugging Face Integration Configuration
+# Local-first, cloud-optional policy
+
+enabled: true
+
+tei:
+  enabled: true
+  url: "${HF_TEI_URL}"              # Ex: https://<space-id>.hf.space or dedicated endpoint
+  model: "BAAI/bge-large-en-v1.5"   # 1024-dim embeddings
+  timeout_s: 30
+  batch_size: 32
+
+tgi:
+  enabled: true
+  url: "${HF_TGI_URL}"              # Ex: Mixtral-8x7B endpoint
+  model: "mistralai/Mixtral-8x7B-Instruct-v0.1"
+  max_new_tokens: 512
+  temperature: 0.7
+  top_p: 0.9
+  timeout_s: 120
+
+inference_endpoints:
+  segmentation3d:
+    enabled: false                  # Optional: 3D medical image segmentation
+    url: "${HF_SEG3D_URL}"
+    model: "swin-unetr-btcv"
+    timeout_s: 600
+
+token: "${HF_TOKEN}"
+
+policy:
+  # Always prefer local computation for these
+  prefer_local_for:
+    - "pore_network"
+    - "morphometry"
+    - "mechanical"
+    - "kec_basic"
+    - "preprocessing"
+  
+  # Allow cloud acceleration for expensive ops
+  allow_cloud_for:
+    - "orc"                         # Ollivier-Ricci (expensive)
+    - "segmentation3d"              # 3D segmentation (optional)
+    - "llm_suggestions"             # LLM-based suggestions
+    - "embeddings"                  # TEI for similarity search
+  
+  # Never send these without explicit opt-in
+  require_opt_in_for:
+    - "upload_volumes"              # MicroCT volumes (privacy)
+    - "upload_meshes"               # STL files
+    - "patient_data"                # Any PHI/PII
+
+security:
+  verify_ssl: true
+  max_retries: 3
+  fallback_local: true              # Always fallback to local on failure
+
+rate_limiting:
+  requests_per_minute: 60
+  burst: 10
+
+# Disclaimer
+disclaimer: |
+  Hugging Face integration is optional and disabled by default for sensitive operations.
+  No patient data or volumetric images are sent without explicit opt-in flags.
+  All operations have local fallbacks.
+

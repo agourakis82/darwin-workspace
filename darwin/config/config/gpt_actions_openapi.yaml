@@ -1,0 +1,585 @@
+---
+openapi: 3.0.0
+info:
+  title: "KEC Biomaterials Analysis API for GPT Actions"
+  description: |
+    Advanced biomaterials analysis with RAG++, Tree Search, Memory Systems,
+    and Scientific Discovery
+  version: "2.0.0"
+  contact:
+    name: "KEC Biomaterials Team"
+    url: "https://github.com/agourakis82/kec-biomaterials-scaffolds"
+
+servers:
+- url: "https://kec-biomaterials-api-pcs-helio.a.run.app"
+  description: "Production Cloud Run Service"
+
+paths:
+  /gpt-actions/analyze-kec-metrics:
+    post:
+      operationId: analyzeKECMetrics
+      summary: "Analyze Biomaterial KEC Metrics"
+      description: |
+        Calculate H (entropy), κ (curvature), σ/ϕ (small-world) metrics for porous
+        scaffold structures
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                graph_data:
+                  type: object
+                  description: |
+                    NetworkX graph in JSON format with nodes and edges
+                  example:
+                    nodes: [ { "id": 0 }, { "id": 1 }, { "id": 2 } ]
+                    edges: [ { "source": 0, "target": 1 }, { "source": 1, "target": 2 } ]
+                config_overrides:
+                  type: object
+                  description: |
+                    KEC configuration parameters
+                  properties:
+                    k_eigs:
+                      type: integer
+                      default: 64
+                      description: "Number of eigenvalues for spectral entropy"
+                    sigma_Q:
+                      type: boolean
+                      default: false
+                      description: |
+                        Calculate quantum coherence σ_Q
+                    include_triangles:
+                      type: boolean
+                      default: true
+                      description: "Include triangles in Forman curvature"
+      responses:
+        '200':
+          description: "KEC metrics calculated successfully"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  kec_metrics:
+                    type: object
+                    properties:
+                      H_spectral:
+                        type: number
+                        description: "Spectral entropy (von Neumann)"
+                      k_forman_mean:
+                        type: number
+                        description: "Mean Forman curvature"
+                      sigma:
+                        type: number
+                        description: "Small-world sigma coefficient"
+                      swp:
+                        type: number
+                        description: "Small-World Propensity"
+                  interpretation:
+                    type: object
+                    description: "Human-readable interpretation of metrics"
+
+  /gpt-actions/rag-query:
+    post:
+      operationId: ragQuery
+      summary: "RAG++ Knowledge Search"
+      description: |
+        Search scientific knowledge using advanced RAG++ with iterative refinement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ "query" ]
+              properties:
+                query:
+                  type: string
+                  description: "Research question or search query"
+                  example: |
+                    latest advances in biomaterial scaffolds porosity
+                use_iterative:
+                  type: boolean
+                  default: false
+                  description: "Use iterative search refinement for complex queries"
+                max_sources:
+                  type: integer
+                  default: 5
+                  maximum: 20
+                  description: |
+                    Maximum number of sources to return
+      responses:
+        '200':
+          description: "Knowledge search completed"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  answer:
+                    type: string
+                    description: |
+                      Generated answer based on retrieved knowledge
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        title:
+                          type: string
+                        snippet:
+                          type: string
+                        url:
+                          type: string
+                        score:
+                          type: number
+
+  /gpt-actions/project-status:
+    get:
+      operationId: getProjectStatus
+      summary: "Get Complete Project Status"
+      description: |
+        Current project status, progress, next steps, and system health
+      responses:
+        '200':
+          description: "Project status retrieved"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  project_overview:
+                    type: object
+                    properties:
+                      name:
+                        type: string
+                      backend_type:
+                        type: string
+                      architecture:
+                        type: string
+                  current_status:
+                    type: object
+                    properties:
+                      phase:
+                        type: string
+                      momentum:
+                        type: number
+                      health:
+                        type: string
+                  next_actions:
+                    type: array
+                    items:
+                      type: string
+
+  /gpt-actions/scientific-discovery:
+    post:
+      operationId: triggerDiscovery
+      summary: "Trigger Scientific Discovery"
+      description: |
+        Execute immediate scientific discovery across multiple research sources
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                force_update:
+                  type: boolean
+                  default: false
+      responses:
+        '200':
+          description: "Discovery completed"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  discovery_triggered:
+                    type: boolean
+                  total_discoveries:
+                    type: integer
+                  top_findings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        title:
+                          type: string
+                        source:
+                          type: string
+                        relevance:
+                          type: number
+                        url:
+                          type: string
+
+  /gpt-actions/tree-search:
+    post:
+      operationId: treeSearch
+      summary: "PUCT Tree Search"
+      description: |
+        Execute PUCT algorithm for decision tree exploration and optimization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ "initial_state" ]
+              properties:
+                initial_state:
+                  type: string
+                  description: "Initial state for tree search"
+                  example: |
+                    optimize_scaffold_design
+                budget:
+                  type: integer
+                  default: 200
+                  description: "Budget of nodes to explore"
+                max_depth:
+                  type: integer
+                  default: 5
+                  description: "Maximum search depth"
+      responses:
+        '200':
+          description: "Tree search completed"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  initial_state:
+                    type: string
+                  best_action_sequence:
+                    type: array
+                    items:
+                      type: string
+                  action_probabilities:
+                    type: object
+                    additionalProperties:
+                      type: number
+                  search_statistics:
+                    type: object
+                    properties:
+                      nodes_explored:
+                        type: integer
+                      max_depth_reached:
+                        type: integer
+                      total_simulations:
+                        type: integer
+                  root_value:
+                    type: number
+                  nodes_explored:
+                    type: integer
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /gpt-actions/memory-query:
+    post:
+      operationId: memoryQuery
+      summary: "Memory System Query"
+      description: |
+        Query integrated memory system for conversations, project context, or
+        scientific discoveries
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ "query" ]
+              properties:
+                query:
+                  type: string
+                  description: "Query to search in memory"
+                  example: |
+                    recent scaffold optimizations
+                memory_type:
+                  type: string
+                  enum: [ "conversation", "project", "discovery" ]
+                  default: "conversation"
+                  description: "Type of memory to query"
+                time_window_days:
+                  type: integer
+                  default: 30
+                  description: "Time window in days for search"
+      responses:
+        '200':
+          description: "Memory query completed"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  query:
+                    type: string
+                  memory_type:
+                    type: string
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  total_found:
+                    type: integer
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /gpt-actions/analytics:
+    post:
+      operationId: runAnalytics
+      summary: "Advanced Analytics"
+      description: |
+        Run advanced analytics using pcs_helio integration with KEC metrics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kec_metrics:
+                  type: object
+                  description: "KEC metrics for analysis"
+                  properties:
+                    H_spectral:
+                      type: number
+                    sigma:
+                      type: number
+                    k_forman_mean:
+                      type: number
+                metadata:
+                  type: object
+                  description: "Additional metadata for analysis"
+      responses:
+        '200':
+          description: "Analytics completed"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  analysis:
+                    type: object
+                    additionalProperties: true
+                  integration_status:
+                    type: string
+                  insights:
+                    type: array
+                    items:
+                      type: string
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /gpt-actions/system-health:
+    get:
+      operationId: getSystemHealth
+      summary: "System Health Check"
+      description: |
+        Health status of all backend modules and memory systems
+      responses:
+        '200':
+          description: "System health retrieved"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  overall_status:
+                    type: string
+                    enum: [ "excellent", "good", "fair", "needs_attention" ]
+                  systems:
+                    type: object
+                    additionalProperties:
+                      type: string
+                  memory_active:
+                    type: boolean
+                  discovery_active:
+                    type: boolean
+
+  /gpt-actions/memory/search:
+    post:
+      operationId: searchMemory
+      summary: "Search Semantic Memory"
+      description: |
+        Search past conversations across all AI platforms using semantic similarity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: ["query"]
+              properties:
+                query:
+                  type: string
+                  description: "Search query to find relevant conversations"
+                  example: "biomaterials scaffold design"
+                top_k:
+                  type: integer
+                  default: 10
+                  description: "Number of results to return"
+                domain:
+                  type: string
+                  description: "Filter by domain"
+                  enum: ["biomaterials", "neuroscience", "quantum", "psychiatry", "philosophy", "complex_systems", "medicine", "pharmacology", "psychopharmacology", "general"]
+      responses:
+        '200':
+          description: "Search results from semantic memory"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        title:
+                          type: string
+                        content:
+                          type: string
+                        score:
+                          type: number
+                          description: "Similarity score (0-1)"
+                        platform:
+                          type: string
+                        domain:
+                          type: string
+                        created_at:
+                          type: string
+                        tags:
+                          type: array
+                          items:
+                            type: string
+
+  /gpt-actions/memory/save:
+    post:
+      operationId: saveMemory
+      summary: "Save Conversation to Memory"
+      description: |
+        Save current conversation to DARWIN semantic memory for future retrieval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: ["title", "content"]
+              properties:
+                title:
+                  type: string
+                  description: "Title of the conversation"
+                  example: "Discussion about Neural Scaffolds"
+                content:
+                  type: string
+                  description: "Full content of the conversation"
+                domain:
+                  type: string
+                  description: "Scientific domain"
+                  enum: ["biomaterials", "neuroscience", "quantum", "psychiatry", "philosophy", "complex_systems", "medicine", "pharmacology", "psychopharmacology", "general"]
+                  default: "general"
+                tags:
+                  type: array
+                  items:
+                    type: string
+                  description: "Tags for categorization"
+                  example: ["neural", "scaffolds", "design"]
+                platform:
+                  type: string
+                  default: "chatgpt"
+                  description: "Platform where conversation occurred"
+      responses:
+        '200':
+          description: "Conversation saved successfully"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  conversation_id:
+                    type: string
+                  message:
+                    type: string
+
+  /gpt-actions/memory/list:
+    get:
+      operationId: listMemory
+      summary: "List Recent Conversations"
+      description: |
+        List recent conversations from semantic memory
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+          description: "Number of conversations to retrieve"
+        - name: domain
+          in: query
+          schema:
+            type: string
+          description: "Filter by domain"
+      responses:
+        '200':
+          description: "List of recent conversations"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        title:
+                          type: string
+                        platform:
+                          type: string
+                        domain:
+                          type: string
+                        created_at:
+                          type: string
+                        tags:
+                          type: array
+                          items:
+                            type: string
+                  total:
+                    type: integer
+
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: |
+            false
+        error:
+          type: string
+          description: "Error message"

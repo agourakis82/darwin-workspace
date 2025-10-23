@@ -1,0 +1,81 @@
+═══════════════════════════════════════════════════════════════
+  DARWIN CUSTOM GPT - QUICK SETUP (COPY & PASTE)
+═══════════════════════════════════════════════════════════════
+
+✅ CONFIGURED & TESTED - READY TO USE!
+
+───────────────────────────────────────────────────────────────
+📋 STEP 1: OPEN CUSTOM GPT EDITOR
+───────────────────────────────────────────────────────────────
+https://chat.openai.com/gpts/editor
+
+
+───────────────────────────────────────────────────────────────
+📋 STEP 2: CONFIGURE ACTIONS
+───────────────────────────────────────────────────────────────
+
+1. Click "Create new action"
+
+2. Authentication:
+   ✓ Type: API Key
+   ✓ Auth Type: Bearer
+   ✓ API Key: (paste token below)
+
+   TOKEN (válido até 2026-10-02):
+   ┌─────────────────────────────────────────────────────────┐
+   │ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjdXN0│
+   │ b21fZ3B0IiwiZXhwIjoxNzkwOTA4ODMzLCJpYXQiOjE3NTkzNzI4│
+   │ MzMsInR5cGUiOiJjdXN0b21fZ3B0X2FwaV9rZXkifQ.cHwl8fKJ│
+   │ kwAsJAmLHqKrPUrnZLUC3Re-wobTTLn1UFU                   │
+   └─────────────────────────────────────────────────────────┘
+
+3. Schema: Use file at:
+   darwin/docs/CUSTOM_GPT_TAILSCALE_SCHEMA.yaml
+
+
+───────────────────────────────────────────────────────────────
+📋 STEP 3: TEST IT!
+───────────────────────────────────────────────────────────────
+
+Try in your Custom GPT:
+  • "Check system health"
+  • "Search for biomaterials in memory"
+  • "List recent conversations"
+
+
+═══════════════════════════════════════════════════════════════
+📁 DOCUMENTATION FILES
+═══════════════════════════════════════════════════════════════
+
+Full Setup Guide:
+  darwin/docs/CUSTOM_GPT_TAILSCALE_SETUP.md
+
+OpenAPI Schema:
+  darwin/docs/CUSTOM_GPT_TAILSCALE_SCHEMA.yaml
+
+Token Location:
+  /opt/darwin/secrets/custom_gpt_token.txt
+
+
+═══════════════════════════════════════════════════════════════
+🔧 TECHNICAL DETAILS
+═══════════════════════════════════════════════════════════════
+
+Base URL:     https://demetriospcs-1.tail21cbc4.ts.net
+Auth:         JWT Bearer Token (365 days)
+Endpoints:    /health, /api/v1/mcp/*
+Security:     Tailscale + Nginx SSL + JWT
+
+
+═══════════════════════════════════════════════════════════════
+✅ ALL SYSTEMS OPERATIONAL
+═══════════════════════════════════════════════════════════════
+
+✓ Tailscale running
+✓ Nginx configured for demetriospcs-1.tail21cbc4.ts.net
+✓ Backend API responding
+✓ JWT token generated and tested
+✓ All MCP endpoints verified
+
+
+═══════════════════════════════════════════════════════════════

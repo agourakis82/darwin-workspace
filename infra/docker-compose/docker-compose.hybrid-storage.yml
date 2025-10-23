@@ -1,0 +1,185 @@
+version: "3.8"
+
+services:
+  # Redis - pode usar /mnt/d diretamente
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      # Redis funciona bem com NTFS, apenas precisa ajustar config
+      - /mnt/d/darwin-data/redis:/data
+    command: redis-server --appendonly yes --dir /data --dbfilename dump.rdb
+    restart: unless-stopped
+    networks:
+      - darwin_network
+
+  # Ollama - modelos grandes, perfeito para /mnt/d
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+      - OLLAMA_MODELS=/models
+    volumes:
+      # Modelos de IA são apenas arquivos, funcionam bem em NTFS
+      - /mnt/d/darwin-data/ollama/models:/models
+      - /mnt/d/darwin-data/ollama/data:/root/.ollama
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+    command: serve
+    restart: unless-stopped
+    networks:
+      - darwin_network
+
+  # ChromaDB - pode usar /mnt/d para dados
+  chroma:
+    image: chromadb/chroma:latest
+    ports:
+      - "${CHROMA_PORT:-8001}:8000"
+    environment:
+      - ANONYMIZED_TELEMETRY=false
+      - PERSIST_DIRECTORY=/chroma/data
+      - CHROMA_DB_IMPL=duckdb+parquet
+    volumes:
+      # ChromaDB usa arquivos parquet, funcionam bem em NTFS
+      - /mnt/d/darwin-data/chroma:/chroma/data
+    restart: unless-stopped
+    networks:
+      - darwin_network
+
+  # PostgreSQL - PRECISA de volume Docker local (não funciona em NTFS)
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      - POSTGRES_USER=darwin
+      - POSTGRES_PASSWORD=darwin_local
+      - POSTGRES_DB=darwin_db
+    volumes:
+      # PostgreSQL DEVE usar volume Docker local
+      - postgres_data:/var/lib/postgresql/data
+      # Mas podemos fazer backups em /mnt/d
+      - /mnt/d/darwin-data/postgres-backups:/backups
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U darwin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - darwin_network
+
+  # API - logs e uploads podem ir para /mnt/d
+  api:
+    build:
+      context: ./darwin/backend/kec_unified_api
+      dockerfile: Dockerfile
+    ports:
+      - "${HOST_BACKEND_PORT:-8090}:8080"
+    env_file:
+      - .env
+    environment:
+      - ENVIRONMENT=local-hybrid
+      - LOCAL_FIRST=true
+      - PORT=8080
+      - REDIS_URL=redis://redis:6379/0
+      - OLLAMA_URL=http://ollama:11434
+      - CHROMA_URL=http://chroma:8000
+      - POSTGRES_URL=postgresql://darwin:darwin_local@postgres:5432/darwin_db
+      - MULTI_AI_DEFAULT_PROVIDER=ollama
+      - OLLAMA_MODEL=llama2
+      - ENABLE_OLLAMA_MODELS=true
+      - ENABLE_GCP_INTEGRATIONS=${ENABLE_GCP_INTEGRATIONS:-false}
+      - ENABLE_VERTEX_AI=${ENABLE_VERTEX_AI:-false}
+      - ENABLE_BIGQUERY=${ENABLE_BIGQUERY:-false}
+      - GCP_PROJECT_ID=${PROJECT_ID:-}
+      - JAX_PLATFORM=cpu
+      - CACHE_BACKEND=redis
+      - CACHE_TTL=3600
+      - CORS_ENABLED=true
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+      chroma:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    volumes:
+      - ./darwin/backend/kec_unified_api/config:/app/config:ro
+      # Logs e uploads vão para /mnt/d
+      - /mnt/d/darwin-data/api/logs:/app/logs
+      - /mnt/d/darwin-data/api/uploads:/app/uploads
+      # Cache temporário local
+      - api_cache:/app/cache
+    restart: unless-stopped
+    networks:
+      - darwin_network
+
+  # Frontend
+  web:
+    build:
+      context: ./darwin/frontend/ui
+      dockerfile: Dockerfile
+    ports:
+      - "${HOST_FRONTEND_PORT:-3001}:3000"
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:8090
+      - NEXT_PUBLIC_ENVIRONMENT=local-hybrid
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    volumes:
+      # Build cache local para performance
+      - web_cache:/app/.next
+    restart: unless-stopped
+    networks:
+      - darwin_network
+
+  # Jupyter - notebooks vão para /mnt/d
+  jupyter:
+    image: jupyter/scipy-notebook:latest
+    ports:
+      - "${JUPYTER_PORT:-8888}:8888"
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+      - JUPYTER_TOKEN=darwin-jupyter
+    volumes:
+      # Notebooks são arquivos, funcionam perfeitamente em NTFS
+      - /mnt/d/darwin-data/jupyter/notebooks:/home/jovyan/work
+      - /mnt/d/darwin-data/jupyter/data:/home/jovyan/data
+      - ./darwin/notebooks:/home/jovyan/darwin:rw
+    restart: unless-stopped
+    networks:
+      - darwin_network
+
+# Volumes locais apenas para o que PRECISA de permissões POSIX
+volumes:
+  postgres_data:  # OBRIGATÓRIO ser local
+  api_cache:      # Performance
+  web_cache:      # Performance
+
+networks:
+  darwin_network:
+    driver: bridge

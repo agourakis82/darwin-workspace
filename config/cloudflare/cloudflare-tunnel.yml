@@ -1,0 +1,21 @@
+tunnel: darwin-mcp-tunnel
+credentials-file: /etc/cloudflared/cert.json
+
+ingress:
+  # Route api.agourakis.med.br to MCP server
+  - hostname: api.agourakis.med.br
+    service: http://localhost:3333
+    originRequest:
+      httpHostHeader: api.agourakis.med.br
+
+  # Route darwin.agourakis.med.br to Darwin frontend
+  - hostname: darwin.agourakis.med.br
+    service: http://localhost:3001
+    originRequest:
+      httpHostHeader: darwin.agourakis.med.br
+
+  # Catch-all rule (required)
+  - service: http_status:404
+
+# Optional: configure logging
+loglevel: info

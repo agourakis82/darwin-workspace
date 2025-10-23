@@ -1,0 +1,139 @@
+═══════════════════════════════════════════════════════════════
+  DARWIN CUSTOM GPT - QUICK SETUP (NO AUTH)
+═══════════════════════════════════════════════════════════════
+
+✅ SUPER SIMPLE SETUP - NO AUTHENTICATION NEEDED!
+
+🔒 Security: Protected by Tailscale network access
+   (Only accessible within your Tailnet)
+
+───────────────────────────────────────────────────────────────
+📋 STEP 1: OPEN CUSTOM GPT EDITOR
+───────────────────────────────────────────────────────────────
+https://chat.openai.com/gpts/editor
+
+
+───────────────────────────────────────────────────────────────
+📋 STEP 2: CONFIGURE ACTIONS
+───────────────────────────────────────────────────────────────
+
+1. Click "Create new action"
+
+2. Authentication: Select "None" (No authentication)
+
+3. Schema: Copy & paste from:
+   darwin/docs/CUSTOM_GPT_NOAUTH_SCHEMA.yaml
+
+   OR copy the content below:
+   ┌─────────────────────────────────────────────────────────┐
+   │ openapi: 3.1.0                                          │
+   │ info:                                                   │
+   │   title: DARWIN Research Assistant API                 │
+   │   description: Advanced AI research platform           │
+   │   version: 1.0.0                                       │
+   │ servers:                                                │
+   │   - url: https://demetriospcs-1.tail21cbc4.ts.net      │
+   │     description: DARWIN via Tailscale                  │
+   │                                                         │
+   │ [... full schema in the .yaml file ...]                │
+   └─────────────────────────────────────────────────────────┘
+
+
+───────────────────────────────────────────────────────────────
+📋 STEP 3: CONFIGURE GPT INSTRUCTIONS
+───────────────────────────────────────────────────────────────
+
+Name: DARWIN Research Assistant
+
+Instructions:
+┌───────────────────────────────────────────────────────────┐
+│ You are DARWIN, an advanced research assistant with      │
+│ semantic memory capabilities.                             │
+│                                                           │
+│ Core Functions:                                           │
+│ 1. Search past research conversations using semantic     │
+│    similarity (searchMemory)                              │
+│ 2. Save important discussions to long-term memory        │
+│    (saveMemory)                                           │
+│ 3. Retrieve knowledge across multiple scientific domains │
+│ 4. Assist with biomaterials, scaffolds, neuroscience,    │
+│    and quantum research                                   │
+│                                                           │
+│ Workflow:                                                 │
+│ - ALWAYS search memory first before answering research   │
+│   questions                                               │
+│ - Offer to save important conversations automatically    │
+│ - Use domain filters: biomaterials, neuroscience,        │
+│   quantum, medicine, etc.                                 │
+│ - Provide sources from past conversations when relevant  │
+│                                                           │
+│ Example interactions:                                     │
+│ User: "What do you know about neural scaffolds?"         │
+│ You: [Search memory] "Based on previous research, I     │
+│ found 3 relevant conversations about neural scaffolds..." │
+└───────────────────────────────────────────────────────────┘
+
+
+───────────────────────────────────────────────────────────
+📋 STEP 4: TEST IT!
+───────────────────────────────────────────────────────────
+
+Try in your Custom GPT:
+  ✓ "Check system health"
+  ✓ "Search for conversations about biomaterials"
+  ✓ "List recent conversations from memory"
+  ✓ "Save our discussion about neural scaffolds to memory"
+
+
+═══════════════════════════════════════════════════════════════
+🎯 THAT'S IT! NO TOKENS, NO API KEYS!
+═══════════════════════════════════════════════════════════════
+
+✅ All Systems Ready:
+  • Tailscale: demetriospcs-1.tail21cbc4.ts.net
+  • Nginx: Routing configured
+  • Backend: NoAuth enabled
+  • MCP Endpoints: All operational
+
+
+═══════════════════════════════════════════════════════════════
+📚 AVAILABLE OPERATIONS
+═══════════════════════════════════════════════════════════════
+
+| Operation       | Description              | Example              |
+|-----------------|--------------------------|----------------------|
+| checkHealth     | System health check      | "Check status"       |
+| searchMemory    | Semantic search          | "Search for X"       |
+| saveMemory      | Save conversation        | "Save this"          |
+| listMemory      | List conversations       | "Show recent"        |
+| getConversation | Get specific item        | "Show conversation X"|
+
+
+═══════════════════════════════════════════════════════════════
+📁 FILES
+═══════════════════════════════════════════════════════════════
+
+Schema:  darwin/docs/CUSTOM_GPT_NOAUTH_SCHEMA.yaml
+Guide:   darwin/docs/CUSTOM_GPT_TAILSCALE_SETUP.md
+
+
+═══════════════════════════════════════════════════════════════
+🐛 TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════
+
+If Custom GPT can't connect:
+
+1. Verify Tailscale is running:
+   $ tailscale status
+
+2. Test endpoint manually:
+   $ curl -k https://demetriospcs-1.tail21cbc4.ts.net/health
+
+3. Check backend is running:
+   $ /opt/darwin/status-darwin-native.sh
+
+4. Restart if needed:
+   $ /opt/darwin/restart-darwin-native.sh
+
+
+═══════════════════════════════════════════════════════════════

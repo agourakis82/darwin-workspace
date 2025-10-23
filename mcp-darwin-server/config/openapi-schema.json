@@ -1,0 +1,387 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Darwin MCP Server API",
+    "description": "Model Context Protocol server for Darwin AI Platform - Biomaterials Research & Knowledge Management",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Darwin AI Support",
+      "url": "https://api.agourakis.med.br"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://mcp-public.agourakis.med.br",
+      "description": "Darwin MCP Public Server (Custom GPT, VS Code)"
+    },
+    {
+      "url": "https://mcp-local.agourakis.med.br",
+      "description": "Darwin MCP Local Server (Alternative URL)"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "healthCheck",
+        "summary": "Health check endpoint",
+        "description": "Check if the MCP server is healthy and operational",
+        "responses": {
+          "200": {
+            "description": "Server is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string" },
+                    "service": { "type": "string" },
+                    "timestamp": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tools": {
+      "get": {
+        "operationId": "listTools",
+        "summary": "List available MCP tools",
+        "description": "Get a list of all available Darwin MCP tools and their schemas",
+        "responses": {
+          "200": {
+            "description": "List of available tools",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tools": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/execute/darwin_health_check": {
+      "post": {
+        "operationId": "darwinHealthCheck",
+        "summary": "Check Darwin platform health",
+        "description": "Check if Darwin AI platform (Ollama, backend) is running and healthy",
+        "responses": {
+          "200": {
+            "description": "Health check results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": { "type": "string" },
+                          "text": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/execute/darwin_query_ai": {
+      "post": {
+        "operationId": "darwinQueryAI",
+        "summary": "Query Darwin AI models",
+        "description": "Send a prompt to Darwin AI and get a response from local Ollama models",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["prompt"],
+                "properties": {
+                  "prompt": {
+                    "type": "string",
+                    "description": "The question or prompt for the AI model"
+                  },
+                  "model": {
+                    "type": "string",
+                    "description": "AI model to use",
+                    "default": "llama3.2:3b",
+                    "enum": ["llama3.2:3b", "llama3.2:1b", "qwen2.5:3b", "phi3:mini"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "AI response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": { "type": "string" },
+                          "text": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/execute/darwin_research_biomaterials": {
+      "post": {
+        "operationId": "darwinResearchBiomaterials",
+        "summary": "Research biomaterials topics",
+        "description": "Specialized research assistant for biomaterials, tissue engineering, and medical devices",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["query"],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Research question about biomaterials, tissue engineering, or medical devices"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research insights",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/execute/darwin_research_literature": {
+      "post": {
+        "operationId": "darwinResearchLiterature",
+        "summary": "Research scientific literature",
+        "description": "Search and analyze scientific literature on any topic",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["topic"],
+                "properties": {
+                  "topic": {
+                    "type": "string",
+                    "description": "Scientific topic to research"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Literature analysis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/execute/darwin_save_memory": {
+      "post": {
+        "operationId": "darwinSaveMemory",
+        "summary": "Save knowledge to Darwin memory",
+        "description": "Store contextual information in Darwin semantic memory (ChromaDB vector store)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["content"],
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "description": "Raw text content to persist"
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Optional descriptive title"
+                  },
+                  "platform": {
+                    "type": "string",
+                    "description": "Source platform",
+                    "default": "chatgpt",
+                    "enum": ["chatgpt", "claude", "vscode", "custom-gpt"]
+                  },
+                  "domain": {
+                    "type": "string",
+                    "description": "Knowledge domain",
+                    "default": "general",
+                    "enum": ["biomaterials", "neuroscience", "code_generation", "research", "philosophy", "quantum", "general"]
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Optional list of tags"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Memory saved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/execute/darwin_search_memory": {
+      "post": {
+        "operationId": "darwinSearchMemory",
+        "summary": "Search Darwin knowledge base",
+        "description": "Retrieve related memories from Darwin semantic memory using vector similarity search",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["query"],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Free-text query to match against stored memories"
+                  },
+                  "top_k": {
+                    "type": "integer",
+                    "description": "Number of results to return",
+                    "default": 5,
+                    "minimum": 1,
+                    "maximum": 20
+                  },
+                  "domain": {
+                    "type": "string",
+                    "description": "Optional domain filter",
+                    "enum": ["biomaterials", "neuroscience", "code_generation", "research", "philosophy", "quantum", "general"]
+                  },
+                  "platform": {
+                    "type": "string",
+                    "description": "Optional platform filter",
+                    "enum": ["chatgpt", "claude", "vscode", "custom-gpt"]
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Only return memories with at least one matching tag"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "content": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": { "type": "string" },
+                          "text": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

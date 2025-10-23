@@ -1,0 +1,28 @@
+[run]
+source =
+    app.config.models
+    app.config.settings
+    app.core.exceptions
+    app.core.logging
+    app.models.contract_models
+    app.models.discovery_models
+    app.models.kec_models
+    app.models.knowledge_graph_models
+    app.models.multi_ai_models
+    app.models.tree_search_models
+    app.services.ai_orchestrator
+    app.auth.manager
+    app.services.simple_rag_engine
+    app.routers.rag_plus
+    app.providers.hybrid_ai
+    app.providers.commercial_ai
+    app.plugins.biomaterials.services.microct_processor
+    app.plugins.chemistry.services.pbpk.pbpk_compartments
+    app.plugins.chemistry.services.pbpk.pbpk_datasets
+    app.plugins.chemistry.services.pbpk.pbpk_simulator
+    app.services.rag_engine
+
+[report]
+exclude_lines =
+    pragma: no cover
+    if __name__ == "__main__":

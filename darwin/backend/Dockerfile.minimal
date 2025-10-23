@@ -1,0 +1,17 @@
+# Minimal Dockerfile for testing GCP Cloud Run deployment
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install only essential dependencies
+RUN pip install --no-cache-dir fastapi==0.115.0 uvicorn[standard]==0.30.0 pydantic==2.8.0
+
+# Copy minimal app
+COPY kec_unified_api/app/main.py ./main_test.py
+
+# Create a minimal health endpoint
+RUN echo 'from fastapi import FastAPI\napp = FastAPI()\n\n@app.get("/health")\nasync def health():\n    return {"status": "healthy", "service": "darwin-backend-minimal"}' > main.py
+
+EXPOSE 8091
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8091"]

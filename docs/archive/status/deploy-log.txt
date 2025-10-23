@@ -1,0 +1,74 @@
+╔═══════════════════════════════════════════════════════════════╗
+║           🚀 DARWIN 2.0 - DEPLOY INICIANDO 🚀                ║
+╚═══════════════════════════════════════════════════════════════╝
+
+🔍 Checking prerequisites...
+[0;32m✅ Prerequisites OK[0m
+
+📦 Creating darwin namespace...
+namespace/darwin created
+[0;32m✅ Namespace ready[0m
+
+🎮 Installing NVIDIA Device Plugin...
+daemonset.apps/nvidia-device-plugin-daemonset created
+[0;32m✅ NVIDIA plugin installed[0m
+
+💾 Deploying ChromaDB...
+[1;33m⚠️  ChromaDB yamls not found, skipping[0m
+
+📨 Deploying Apache Pulsar...
+[1;33m⚠️  Pulsar yamls not found, skipping[0m
+
+📊 Deploying Monitoring...
+[1;33m⚠️  Monitoring yamls not found, skipping[0m
+
+⏳ Waiting for infrastructure pods...
+error: no matching resources found
+ChromaDB still starting...
+error: no matching resources found
+Pulsar still starting...
+
+🧠 Deploying DARWIN Core...
+statefulset.apps/darwin-chromadb created
+service/darwin-chromadb created
+deployment.apps/cloudflared created
+secret/cloudflared-secret created
+deployment.apps/darwin-core created
+service/darwin-core created
+serviceaccount/darwin-core-sa created
+role.rbac.authorization.k8s.io/darwin-core-role created
+rolebinding.rbac.authorization.k8s.io/darwin-core-binding created
+configmap/darwin-core-config created
+configmap/envoy-config created
+deployment.apps/envoy-gateway created
+service/envoy-gateway created
+Warning: tls: failed to find any PEM data in certificate input
+secret/envoy-tls-cert created
+namespace/darwin-monitoring created
+deployment.apps/prometheus created
+service/prometheus created
+configmap/prometheus-config created
+deployment.apps/grafana created
+service/grafana created
+deployment.apps/jaeger created
+service/jaeger-collector created
+service/jaeger-query created
+namespace/darwin configured
+namespace/darwin-monitoring configured
+Warning: resource daemonsets/nvidia-device-plugin-daemonset is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+daemonset.apps/nvidia-device-plugin-daemonset configured
+Warning: resource runtimeclasses/nvidia is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+runtimeclass.node.k8s.io/nvidia configured
+namespace/pulsar created
+configmap/pulsar-config created
+statefulset.apps/darwin-pulsar created
+service/darwin-pulsar-broker created
+service/darwin-pulsar created
+[0;32m✅ DARWIN Core deployed[0m
+
+🔬 Deploying Biomaterials Plugin...
+deployment.apps/darwin-plugin-biomaterials created
+service/darwin-plugin-biomaterials created
+[0;32m✅ Biomaterials Plugin deployed[0m
+
+🖥️  Deploying Frontend Plugin (optional)...

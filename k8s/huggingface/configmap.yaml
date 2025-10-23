@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: huggingface-config
+  namespace: darwin
+  labels:
+    app: darwin
+    component: huggingface-plugin
+data:
+  # Model cache settings
+  TRANSFORMERS_CACHE: "/models/cache"
+  HF_HOME: "/models/cache"
+  
+  # Inference settings
+  MAX_CONCURRENT_MODELS: "3"
+  DEFAULT_DEVICE: "cuda"
+  
+  # Timeouts
+  MODEL_LOAD_TIMEOUT: "300"
+  INFERENCE_TIMEOUT: "30"
+  
+  # Logging
+  LOG_LEVEL: "INFO"
+
+
+
+
+
+
+

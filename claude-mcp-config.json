@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "darwin": {
+      "command": "python3",
+      "args": ["/home/agourakis82/workspace/kec-biomaterials-scaffolds/darwin-mcp-connector.py"],
+      "env": {
+        "DARWIN_API_URL": "https://gpt.agourakis.med.br",
+        "DARWIN_API_TOKEN": "darwin-gpt-2024-secure-key"
+      }
+    }
+  }
+}

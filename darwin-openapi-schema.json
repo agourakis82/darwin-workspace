@@ -1,0 +1,176 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DARWIN 2.0 Semantic Memory API",
+    "description": "API for saving and searching semantic memories in DARWIN 2.0 system. Supports multiple knowledge domains including biomaterials, chemistry, medicine, and more.",
+    "version": "2.0.12"
+  },
+  "servers": [
+    {
+      "url": "https://salvation-meanwhile-clips-losses.trycloudflare.com"
+    }
+  ],
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "checkHealth",
+        "summary": "Check DARWIN system health",
+        "description": "Returns system status, version, uptime, and component health",
+        "responses": {
+          "200": {
+            "description": "System health information",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string" },
+                    "version": { "type": "string" },
+                    "uptime_seconds": { "type": "number" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/memory/save": {
+      "post": {
+        "operationId": "saveMemory",
+        "summary": "Save information to semantic memory",
+        "description": "Store research notes, facts, observations, or any information for later retrieval. The system uses semantic embeddings for intelligent recall.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["content", "title"],
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "description": "The information to save (research notes, findings, observations, etc.)"
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "A descriptive title for this memory"
+                  },
+                  "domain": {
+                    "type": "string",
+                    "enum": ["general", "biomaterials", "chemistry", "medicine", "pharmacology", "mathematics", "physics", "quantum", "philosophy", "infrastructure"],
+                    "default": "general",
+                    "description": "Knowledge domain for categorization"
+                  },
+                  "platform": {
+                    "type": "string",
+                    "default": "chatgpt",
+                    "description": "Platform where memory is created"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "description": "Tags for organization (e.g., ['research', 'important', 'scaffold'])"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Memory saved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "conversation_id": { "type": "string" },
+                    "status": { "type": "string" },
+                    "message": { "type": "string" },
+                    "indexed": { "type": "boolean" },
+                    "stored_at": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/memory/search": {
+      "post": {
+        "operationId": "searchMemory",
+        "summary": "Search semantic memory",
+        "description": "Search for previously saved information using natural language. Returns ranked results with semantic similarity scores.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["query"],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Natural language search query"
+                  },
+                  "top_k": {
+                    "type": "integer",
+                    "default": 5,
+                    "minimum": 1,
+                    "maximum": 20,
+                    "description": "Number of results to return"
+                  },
+                  "domain": {
+                    "type": "string",
+                    "enum": ["general", "biomaterials", "chemistry", "medicine", "pharmacology", "mathematics", "physics", "quantum", "philosophy", "infrastructure"],
+                    "description": "Filter results by domain (optional)"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "description": "Filter by tags (optional)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "query": { "type": "string" },
+                    "total_results": { "type": "integer" },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "conversation_id": { "type": "string" },
+                          "title": { "type": "string" },
+                          "content": { "type": "string" },
+                          "score": { "type": "number" },
+                          "platform": { "type": "string" },
+                          "domain": { "type": "string" },
+                          "tags": { "type": "array", "items": { "type": "string" } },
+                          "created_at": { "type": "string" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+

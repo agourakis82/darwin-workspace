@@ -1,0 +1,202 @@
+# darwin-plugin-pbpk/plugin.yaml
+# PBPK Plugin Metadata
+
+name: darwin-plugin-pbpk
+version: 1.5.0
+darwin_core_version: ">=2.0.0,<3.0.0"
+
+author: Dr. Demetrios Chiuratto Agourakis
+license: MIT
+description: >
+  World-class PBPK system with 80.6% success rate, 
+  toxicology integration (17K compounds), and population PK.
+  
+  Features:
+  - 14-compartment physiological model
+  - Bayesian PBPK (PyMC, MCMC)
+  - Variational inference (ADVI, SVGD)
+  - 3D spatial distribution (PDE-based)
+  - Tumor pharmacokinetics
+  - Organ-on-chip integration
+  - Advanced DDI prediction
+  - Precision dosing (TDM)
+
+entry_point: pbpk.plugin:PBPKPlugin
+
+# API routes to register with core
+api_routes:
+  - path: /api/v1/pbpk
+    router: pbpk.api.routes:router
+    prefix: /api/v1/pbpk
+    tags: ["PBPK"]
+
+# Dependencies
+dependencies:
+  plugins: []  # No plugin dependencies
+  
+  python:
+    - torch>=2.0.0
+    - torch-geometric>=2.4.0
+    - rdkit-pypi>=2022.9.5
+    - rpy2>=3.5.0
+    - pymc>=5.0.0
+    - arviz>=0.15.0
+    - scipy>=1.10.0
+    - numpy>=1.24.0
+    - pandas>=2.0.0
+  
+  r:
+    - optimx
+    - jsonlite
+    - ggplot2
+    - dplyr
+
+# System requirements
+system:
+  min_memory_gb: 8
+  min_cpu_cores: 4
+  gpu_optional: true
+
+# Datasets included/required
+datasets:
+  - name: tdc_toxicology
+    path: data/tdc_toxicology/
+    size_mb: 150
+    description: TDC toxicology datasets (ClinTox, DILI, hERG, AMES, LD50)
+  
+  - name: validation_drugs
+    path: data/validation_drugs_62.json
+    size_mb: 0.5
+    description: 62-drug validation dataset with literature PK data
+  
+  - name: tdc_admet
+    path: data/tdc_admet/
+    size_mb: 50
+    description: TDC ADMET datasets (bioavailability, VDss, CL, etc.)
+
+# ML Models included
+models:
+  - name: gnn_kp_predictor
+    path: models/gnn_kp.pt
+    size_mb: 25
+    description: GNN for tissue partition coefficient (Kp) prediction
+    
+  - name: transformer_clearance
+    path: models/transformer_cl.pt
+    size_mb: 150
+    description: Transformer for hepatic/renal clearance prediction
+
+# Plugin capabilities
+capabilities:
+  # Core simulations
+  - simulate_pbpk
+  - simulate_spatial_pbpk
+  - simulate_tumor_pk
+  
+  # Advanced features
+  - bayesian_pbpk
+  - variational_pbpk
+  - population_pk
+  
+  # Validation & metrics
+  - validate_against_literature
+  - calculate_q1_metrics
+  
+  # Optimization
+  - optimize_dose
+  - optimize_parameters
+  - precision_dosing
+  
+  # DDI & safety
+  - predict_ddi
+  - assess_toxicology
+  - calculate_therapeutic_index
+  
+  # Integration
+  - integrate_organonchip_data
+  - integrate_tdm_data
+
+# Configuration schema (JSON Schema)
+config_schema:
+  type: object
+  properties:
+    default_compartment_model:
+      type: string
+      enum: [two_compartment, minimal_pbpk, full_pbpk]
+      default: full_pbpk
+    
+    default_solver:
+      type: string
+      enum: [LSODA, RK45, BDF]
+      default: LSODA
+    
+    use_ml_predictions:
+      type: boolean
+      default: true
+      description: Use ML models for parameter prediction
+    
+    use_r_optimization:
+      type: boolean
+      default: true
+      description: Use R-based parameter optimization
+    
+    bayesian_sampling_method:
+      type: string
+      enum: [NUTS, Metropolis, ADVI]
+      default: NUTS
+    
+    toxicology_assessment:
+      type: boolean
+      default: true
+      description: Include toxicology assessment in results
+    
+    parallel_processing:
+      type: boolean
+      default: true
+      description: Enable parallel processing for batch simulations
+    
+    cache_enabled:
+      type: boolean
+      default: true
+      description: Enable result caching
+
+# Performance metrics (current status)
+performance:
+  validation:
+    success_rate: 80.6
+    r_squared: 0.859
+    aafe: 1.449
+    within_2fold: 83.9
+    within_3fold: 90.3
+  
+  speed:
+    single_drug_simulation_ms: 50
+    batch_62_drugs_s: 54
+  
+  coverage:
+    validated_drugs: 62
+    toxicology_compounds: 17000
+
+# Publications & references
+publications:
+  - title: "DARWIN PBPK: A World-Class Open-Source Platform"
+    journal: "CPT: Pharmacometrics & Systems Pharmacology"
+    status: draft
+    year: 2026
+
+# Links & resources
+resources:
+  documentation: https://darwin-ai.github.io/darwin-plugin-pbpk/
+  github: https://github.com/darwin-ai/darwin-plugin-pbpk
+  pypi: https://pypi.org/project/darwin-plugin-pbpk/
+  docker: docker pull darwin/pbpk:1.5.0
+
+# Health check endpoint
+health_check:
+  endpoint: /health
+  timeout_seconds: 5
+  critical_services:
+    - r_connection
+    - pytorch_available
+    - tdc_datasets_accessible
+

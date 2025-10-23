@@ -1,0 +1,35 @@
+---
+# DARWIN Kubernetes Namespaces
+# Author: Dr. Demetrios Chiuratto Agourakis
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: darwin
+  labels:
+    name: darwin
+    app.kubernetes.io/name: darwin
+    app.kubernetes.io/part-of: darwin-system
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: darwin-db
+  labels:
+    name: darwin-db
+    app.kubernetes.io/name: darwin-db
+    app.kubernetes.io/part-of: darwin-system
+
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: darwin-monitoring
+  labels:
+    name: darwin-monitoring
+    app.kubernetes.io/name: darwin-monitoring
+    app.kubernetes.io/part-of: darwin-system
+
+
+

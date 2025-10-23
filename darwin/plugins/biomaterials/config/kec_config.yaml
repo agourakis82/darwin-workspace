@@ -1,0 +1,57 @@
+# KEC 2.0 Configuration - Darwin Biomaterials Plugin
+# Local-first, cloud-optional, reproducible scientific analysis
+
+entropy:
+  use_von_neumann: true
+  laplacian: "normalized_weighted"  # Uses edge weights (length/diameter)
+  lanczos_k: 64                     # Number of eigenvalues for sparse computation
+  fallback_stochastic: true         # Use stochastic trace estimation if needed
+  
+curvature:
+  forman_2complex: true
+  orc:
+    enabled: true
+    sample_pct: 0.2                 # 20% of edges (prioritize p5 negative from Forman)
+    sinkhorn: true
+    max_iter: 100
+    tolerance: 1.0e-6
+    
+coherence:
+  sigma: true                       # Humphries & Gurney (2008)
+  swp: true                         # Small-World Propensity (Muldoon 2016)
+  global_efficiency: true
+  modularity: true
+  n_random: 3                       # Reduced from 10 for performance
+  n_lattice: 5
+  
+percolation:
+  enabled: true
+  diameter_um_grid: [50, 75, 100, 125, 150, 200, 250, 300]
+  method: "bfs_face_to_face"        # BFS between opposite faces
+  axes: ["z", "y", "x"]             # Try all 3 axes
+  
+weights:
+  edge_length_um: true
+  edge_diameter_um: true
+  conductance_proxy: true           # ~ (diam^4 / length) Hagen-Poiseuille
+  
+validation:
+  random_nulls:
+    maslov_sneppen:
+      n: 50
+      preserve_weights: true
+      connectivity_check: true
+  bootstrap:
+    n: 200
+    ci: [0.05, 0.95]                # 90% confidence intervals
+    seed: 42
+  sensitivity:
+    threshold_variations: [0.9, 0.95, 1.0, 1.05, 1.1]  # Otsu × factors
+    downsampling: [0.5, 0.75, 1.0, 1.25, 1.5]
+    max_delta_pct: 5.0              # Fail if ΔKEC > 5%
+    
+logging:
+  provenance: true                  # Git SHA, YAML hashes, seeds, timings
+  structured: true                  # JSON logs
+  level: "INFO"                     # DEBUG/INFO/WARNING/ERROR
+

@@ -1,0 +1,150 @@
+# DARWIN Local-Hybrid Configuration
+# 95% Local + 5% GCP Services
+# This configuration prioritizes local resources with GCP as fallback
+
+# Local-first AI configuration
+ai:
+  local_first: true
+  providers:
+    # Primary: Local Ollama
+    ollama:
+      enabled: true
+      base_url: "${OLLAMA_URL:-http://ollama:11434}"
+      model: "llama2"
+      priority: 1
+      timeout_ms: 30000
+      models_available:
+        - llama2
+        - mistral
+        - codellama
+        - neural-chat
+
+    # Fallback: Vertex AI (only when local fails)
+    vertex_ai:
+      enabled: true
+      project_id: "${GCP_PROJECT_ID:-pcs-helio}"
+      location: "us-central1"
+      model: "gemini-1.5-flash"  # Cheaper model for fallback
+      priority: 2
+      timeout_ms: 15000
+      use_as_fallback: true
+
+    # Optional: OpenAI (disabled by default)
+    openai:
+      enabled: false
+      model: "gpt-3.5-turbo"  # Cheaper model if needed
+      priority: 3
+
+  routing:
+    strategy: "priority_based"  # Use providers in priority order
+    fallback_enabled: true
+    max_retries: 2
+    timeout_ms: 30000
+
+# Local vector database
+vector_db:
+  backend: "chroma"
+  chroma:
+    host: "${CHROMA_HOST:-chroma}"
+    port: "${CHROMA_PORT:-8000}"
+    collection: "darwin_vectors"
+    persist: true
+
+# Local caching
+cache:
+  backend: "redis"
+  redis:
+    url: "${REDIS_URL:-redis://redis:6379/0}"
+    ttl_default: 3600
+    ttl_ml_results: 7200
+    ttl_embeddings: 86400
+
+# Local data processing
+performance:
+  jax_platform: "cpu"
+  batch_size: 32
+  max_workers: 4
+  enable_gpu: false
+  memory_limit_mb: 4096
+
+# Features configuration
+features:
+  # Core features (100% local)
+  rag_plus: true
+  kec_metrics: true
+  knowledge_graph: true
+  scientific_discovery: true
+  multi_agent: true
+
+  # Hybrid features (local with GCP fallback)
+  advanced_ai: true
+  vertex_ai_fallback: true
+
+  # Optional cloud features (disabled for local-first)
+  cloud_storage: false
+  bigquery_analytics: false
+  cloud_logging: false
+
+# Local agents configuration
+agents:
+  # All agents run locally first
+  biomaterials:
+    enabled: true
+    provider: "ollama"
+    model: "llama2"
+    fallback_provider: "vertex_ai"
+
+  mathematics:
+    enabled: true
+    provider: "ollama"
+    model: "llama2"
+    fallback_provider: "vertex_ai"
+
+  philosophy:
+    enabled: true
+    provider: "ollama"
+    model: "llama2"
+
+  literature:
+    enabled: true
+    provider: "ollama"
+    model: "llama2"
+
+  synthesis:
+    enabled: true
+    provider: "ollama"
+    model: "neural-chat"
+
+# Monitoring (local only)
+monitoring:
+  enabled: true
+  log_level: "INFO"
+  metrics_enabled: true
+  trace_enabled: false
+  local_metrics: true
+  export_to_cloud: false
+
+# Security settings
+security:
+  auth_enabled: false  # Disabled for local development
+  rate_limit_enabled: true
+  rate_limit_per_minute: 100
+  cors_enabled: true
+  cors_origins:
+    - "http://localhost:3001"
+    - "http://127.0.0.1:3001"
+    - "http://localhost:8090"
+
+# Resource limits
+resources:
+  max_memory_mb: 8192
+  max_cpu_percent: 80
+  max_concurrent_requests: 50
+  max_file_upload_mb: 100
+
+# Data persistence
+persistence:
+  local_storage: true
+  storage_path: "/app/data"
+  backup_enabled: true
+  backup_path: "/app/backups"

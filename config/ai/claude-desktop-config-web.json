@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "darwin-ai-local": {
+      "command": "node",
+      "args": [
+        "/home/agourakis82/workspace/kec-biomaterials-scaffolds/dist/index.js"
+      ],
+      "env": {
+        "DARWIN_API_BASE": "http://localhost:8090",
+        "OLLAMA_API_BASE": "http://localhost:11434"
+      }
+    },
+    "darwin-ai-web": {
+      "command": "node",
+      "args": [
+        "/home/agourakis82/workspace/kec-biomaterials-scaffolds/mcp-darwin-server/dist/web-client.js"
+      ],
+      "env": {
+        "DARWIN_WEB_API": "https://api.agourakis.med.br"
+      }
+    }
+  }
+}

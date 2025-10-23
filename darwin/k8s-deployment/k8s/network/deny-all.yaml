@@ -1,0 +1,104 @@
+---
+# Network Policies for DARWIN (Security)
+# Author: Dr. Demetrios Chiuratto Agourakis
+
+# Default deny all ingress and egress
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: darwin
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+
+---
+# Allow DNS
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns
+  namespace: darwin
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+
+---
+# Allow Core API to access databases
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-core-to-db
+  namespace: darwin
+spec:
+  podSelector:
+    matchLabels:
+      app: darwin-core
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              name: darwin-db
+      ports:
+        - protocol: TCP
+          port: 5432  # PostgreSQL
+        - protocol: TCP
+          port: 6333  # Qdrant
+
+---
+# Allow PBPK to access Core API
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-pbpk-to-core
+  namespace: darwin
+spec:
+  podSelector:
+    matchLabels:
+      app: darwin-pbpk
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: darwin-core
+      ports:
+        - protocol: TCP
+          port: 8000
+
+---
+# Allow ingress to Core API
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-to-core
+  namespace: darwin
+spec:
+  podSelector:
+    matchLabels:
+      app: darwin-core
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 8000
+
+
+

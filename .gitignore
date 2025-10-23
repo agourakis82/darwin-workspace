@@ -1,0 +1,224 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual environments
+venv/
+venv_tests/
+env/
+ENV/
+.venv
+.virtualenvs/
+
+# PyCharm
+.idea/
+
+# VSCode
+.vscode/
+*.code-workspace
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+.hypothesis/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# R
+.Rhistory
+.RData
+.Rproj.user
+*.Rproj
+
+# Node.js (for tooling)
+node_modules/
+.next/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Docker
+*.log
+.dockerignore
+
+# Kubernetes
+*.kubeconfig
+kubeconfig
+
+# Datasets (large files - use Git LFS)
+/mnt/f/datasets/
+qdrant_storage/
+*.csv
+*.tsv
+*.parquet
+*.h5
+*.hdf5
+*.feather
+
+# ML Models (large files - use Git LFS)
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.pb
+*.pkl
+*.joblib
+
+# Caches
+.cache/
+*.cache
+__pycache__/
+.diskcache/
+
+# Logs
+*.log
+logs/
+*.out
+*.err
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Secrets
+secrets/
+*.key
+*.pem
+*.crt
+*.p12
+
+# Build artifacts
+target/
+out/
+
+# Coverage reports
+coverage/
+.nyc_output/
+
+# Documentation builds
+docs/_build/
+site/
+
+# CI/CD
+.github/secrets/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Linux
+.directory
+
+# IDEs
+*.sublime-project
+*.sublime-workspace
+
+# Terraform
+*.tfstate
+*.tfstate.backup
+.terraform/
+
+# Helm
+charts/*.tgz
+
+# Local K8s testing
+.kube/
+
+# Backup files
+*.bak
+*.backup
+
+# Generated documentation
+CHECKPOINT_*.md
+FINAL_*.md
+IMPLEMENTATION_STATUS.md
+DEPLOYMENT_GUIDE.md
+
+# Test results
+test-results/
+.tox/
+.nox/
+test_report.json
+*_results.json
+
+# Status and progress docs (should be archived manually)
+*_STATUS*.md
+*_COMPLETE*.md
+*_PROGRESS*.md
+
+# Session docs (should be archived manually)
+SESSION_*.md
+SESSAO_*.md
+WORK_SESSION_*.md
+PHASE*.md
+
+# Scientific data files
+*.npy
+*.npz
+
+# Binaries
+*-linux-amd64
+*-darwin-amd64
+*.bin
+*.exe
+
+# Qdrant storage
+qdrant_storage/
+
+# Coverage
+coverage.xml
+.coverage.*
+# Large PDFs and research papers
+darwin/infra/external/external/pcs-meta-repo/notebooks/**/*.pdf
+darwin/infra/external/external/pcs-meta-repo/papers/**/*.pdf

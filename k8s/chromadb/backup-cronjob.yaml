@@ -1,0 +1,79 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: chromadb-backup
+  namespace: darwin
+  labels:
+    app: chromadb-backup
+spec:
+  # Run daily at 2 AM
+  schedule: "0 2 * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: chromadb-backup
+        spec:
+          restartPolicy: OnFailure
+          
+          containers:
+          - name: backup
+            image: alpine:latest
+            command: ["/bin/sh", "-c"]
+            args:
+              - |
+                apk add --no-cache tar gzip
+                BACKUP_NAME="chromadb-$(date +%Y%m%d-%H%M%S).tar.gz"
+                echo "Creating backup: $BACKUP_NAME"
+                tar czf /backup/$BACKUP_NAME -C /data .
+                echo "Backup created: $(ls -lh /backup/$BACKUP_NAME)"
+                
+                # Keep only last 7 days
+                find /backup -name "chromadb-*.tar.gz" -mtime +7 -delete
+                echo "Old backups cleaned up"
+                
+                # List current backups
+                echo "Current backups:"
+                ls -lh /backup
+            
+            volumeMounts:
+            - name: chromadb-data
+              mountPath: /data
+              readOnly: true
+            - name: backup-storage
+              mountPath: /backup
+            
+            resources:
+              requests:
+                memory: "128Mi"
+                cpu: "100m"
+              limits:
+                memory: "512Mi"
+                cpu: "500m"
+          
+          volumes:
+          - name: chromadb-data
+            persistentVolumeClaim:
+              claimName: chromadb-pvc
+          - name: backup-storage
+            persistentVolumeClaim:
+              claimName: chromadb-backup-pvc
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: chromadb-backup-pvc
+  namespace: darwin
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 50Gi  # Adjust based on DB size
+  storageClassName: standard
+

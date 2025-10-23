@@ -1,0 +1,32 @@
+tunnel: e22d8b77-730f-48c3-9c61-f3c4b1fc7327
+credentials-file: /home/agourakis82/.cloudflared/e22d8b77-730f-48c3-9c61-f3c4b1fc7327.json
+
+# Cloudflare Access Configuration (optional - for additional security)
+# Uncomment and configure in Cloudflare Zero Trust dashboard if needed:
+# accessTunnelConfig: |
+#   domain: api.agourakis.med.br
+#   isPrivateNetwork: true
+
+ingress:
+  # DARWIN API (primary route)
+  - hostname: api.agourakis.med.br
+    path: /api/*
+    service: http://localhost:8090
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 30s
+      httpHostHeader: localhost:8090
+      
+  # DARWIN Web Interface and Extension (SECURED)
+  - hostname: api.agourakis.med.br
+    path: /
+    service: http://localhost:8092
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 30s
+      
+  # Catch-all (required)
+  - service: http_status:404
+
+loglevel: info
+

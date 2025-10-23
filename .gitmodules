@@ -1,0 +1,3 @@
+[submodule "external/pcs-meta-repo"]
+	path = darwin/infra/external/external/pcs-meta-repo
+	url = https://github.com/agourakis82/pcs-meta-repo

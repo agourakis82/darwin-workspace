@@ -1,0 +1,93 @@
+{
+  "title": "DARWIN 2.0 - Distributed AI Research With Integrated Networks",
+  "upload_type": "software",
+  "description": "<p><strong>DARWIN 2.0</strong> is an advanced scientific discovery platform that combines artificial intelligence, knowledge graphs, and multi-agent systems to accelerate research across multiple domains.</p><p><strong>Key Features:</strong></p><ul><li>Multi-agent orchestration for scientific discovery</li><li>Advanced literature analysis and hypothesis generation</li><li>Quantum chemistry calculations and molecular dynamics</li><li>Biomaterials scaffold design using KEC methodology</li><li>Clinical decision support for psychiatry and internal medicine</li><li>Knowledge graph construction and reasoning</li><li>Integration with ChatGPT via MCP protocol</li><li>Production-ready Kubernetes deployment</li></ul><p><strong>Architecture:</strong> Microservices-based platform with 15+ specialized plugins, RESTful API, FastAPI backend, Next.js frontend, ChromaDB vector store, and Kubernetes orchestration.</p><p><strong>Testing:</strong> Comprehensive test suite with 718+ tests achieving >75% coverage across all major components.</p>",
+  "creators": [
+    {
+      "name": "Agourakis, Demetrios Chiuratto",
+      "affiliation": "Independent Researcher",
+      "orcid": "0000-0002-8596-5097"
+    },
+    {
+      "name": "Chiuratto Agourakis, Dionisio",
+      "affiliation": "Independent Researcher"
+    }
+  ],
+  "contributors": [],
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": [
+    "artificial-intelligence",
+    "scientific-discovery",
+    "knowledge-graphs",
+    "multi-agent-systems",
+    "biomaterials",
+    "computational-chemistry",
+    "drug-discovery",
+    "clinical-decision-support",
+    "meta-science",
+    "research-automation",
+    "quantum-chemistry",
+    "scaffolds",
+    "kec-method",
+    "percolation-theory",
+    "heliobiology",
+    "machine-learning",
+    "deep-learning",
+    "fastapi",
+    "kubernetes",
+    "langchain"
+  ],
+  "related_identifiers": [
+    {
+      "relation": "isDocumentedBy",
+      "identifier": "https://darwin.agourakis.med.br",
+      "resource_type": "other",
+      "scheme": "url"
+    },
+    {
+      "relation": "isDocumentedBy",
+      "identifier": "https://github.com/agourakis82/kec-biomaterials-scaffolds",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ],
+  "communities": [
+    {
+      "identifier": "zenodo"
+    }
+  ],
+  "grants": [],
+  "subjects": [
+    {
+      "term": "Artificial Intelligence",
+      "scheme": "keyword"
+    },
+    {
+      "term": "Scientific Computing",
+      "scheme": "keyword"
+    },
+    {
+      "term": "Biomaterials Science",
+      "scheme": "keyword"
+    },
+    {
+      "term": "Computational Chemistry",
+      "scheme": "keyword"
+    },
+    {
+      "term": "Knowledge Engineering",
+      "scheme": "keyword"
+    }
+  ],
+  "language": "eng",
+  "version": "2.0.0",
+  "publication_date": "2025-10-16"
+}
+
+
+
+
+
+
+

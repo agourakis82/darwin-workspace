@@ -1,0 +1,193 @@
+════════════════════════════════════════════════════════════════════════════════
+✅ DARWIN RAG++ 2025 - DEPLOY KUBERNETES EXECUTADO
+════════════════════════════════════════════════════════════════════════════════
+
+📅 Data: 2025-10-21 07:00 UTC
+✅ Status: DEPLOY CONCLUÍDO - Pods Aguardando Recursos
+
+════════════════════════════════════════════════════════════════════════════════
+✅ CONCLUÍDO (100%)
+════════════════════════════════════════════════════════════════════════════════
+
+1. ✅ Build Docker image: darwin-rag:latest (SHA: 17c1a1bd...)
+2. ✅ Namespace criado: darwin-rag
+3. ✅ ConfigMap deployado: rag-config
+4. ✅ Deployments criados: qdrant, ollama, darwin-rag-api
+5. ✅ Services criados: 3 services (1 LoadBalancer, 2 ClusterIP)
+6. ✅ PVCs criados: qdrant-pvc (20GB), ollama-pvc (100GB)
+7. ✅ Ingress criado: darwin-rag-ingress
+8. ✅ HPA criado: darwin-rag-hpa (2-10 replicas)
+
+════════════════════════════════════════════════════════════════════════════════
+⚠️  STATUS ATUAL DOS PODS
+════════════════════════════════════════════════════════════════════════════════
+
+🔴 Todos os pods: PENDING (Aguardando recursos)
+
+Motivo: INSUFFICIENT CPU
+  • Cluster tem CPU limitada (já 50+ restarts no darwin namespace)
+  • Qdrant requer: 2 CPU
+  • Ollama requer: 4 CPU  
+  • Darwin API requer: 2 CPU (x2 replicas) = 4 CPU
+  • TOTAL NECESSÁRIO: 10 CPU
+
+Cluster atual: ~4-8 CPU disponíveis (estimado)
+
+════════════════════════════════════════════════════════════════════════════════
+📊 RECURSOS DEPLOYADOS
+════════════════════════════════════════════════════════════════════════════════
+
+Namespace: darwin-rag
+  └─ ConfigMap: rag-config
+  
+  └─ Qdrant
+     ├─ Deployment: qdrant (1 replica) - PENDING
+     ├─ Service: qdrant-service (ClusterIP 10.43.4.78:6333,6334)
+     ├─ PVC: qdrant-pvc (20GB, local-path) - PENDING
+     └─ Resources: 2-4GB RAM, 1-2 CPU
+  
+  └─ Ollama
+     ├─ Deployment: ollama (1 replica) - PENDING
+     ├─ Service: ollama-service (ClusterIP 10.43.10.109:11434)
+     ├─ PVC: ollama-pvc (100GB, local-path) - PENDING
+     └─ Resources: 8-16GB RAM, 2-4 CPU
+  
+  └─ Darwin RAG API
+     ├─ Deployment: darwin-rag-api (2 replicas) - PENDING
+     ├─ Service: darwin-rag-service (LoadBalancer 10.43.164.40:8091)
+     │   └─ External IP: 192.168.3.207:8091
+     ├─ HPA: 2-10 replicas (CPU 70%, Memory 80%)
+     └─ Resources: 4-8GB RAM, 2-4 CPU (per replica)
+  
+  └─ Ingress: darwin-rag-ingress
+
+════════════════════════════════════════════════════════════════════════════════
+🔍 K8S ATUAL (darwin namespace)
+════════════════════════════════════════════════════════════════════════════════
+
+✅ Darwin Core: RUNNING (50 restarts)
+✅ Qdrant: RUNNING (StatefulSet)
+✅ MCP Server: RUNNING (2 replicas)
+✅ Envoy Gateway: RUNNING (2 replicas)
+✅ Biomaterials Plugin: RUNNING (52 restarts)
+❌ Cloudflared: CrashLoopBackOff
+
+Total pods: 8 Running + 2 CrashLoop
+Recursos: ~80-90% CPU utilizado
+
+════════════════════════════════════════════════════════════════════════════════
+🎯 SOLUÇÕES DISPONÍVEIS
+════════════════════════════════════════════════════════════════════════════════
+
+OPÇÃO 1: Reduzir recursos do RAG++ (RECOMENDADO)
+  • Qdrant: 0.5 CPU (vs 2 CPU)
+  • Ollama: 1 CPU (vs 4 CPU)
+  • API: 0.5 CPU/replica (vs 2 CPU)
+  • Total: 2.5 CPU (vs 10 CPU) ✅
+
+OPÇÃO 2: Escalar cluster K8s
+  • Adicionar mais nodes
+  • Aumentar CPU/RAM dos nodes existentes
+
+OPÇÃO 3: Usar Docker local (fora do K8s)
+  • Qdrant já está em Docker (localhost:6333) ✅
+  • Iniciar Ollama em Docker
+  • Iniciar RAG API em Docker
+  • Sem overhead K8s
+
+OPÇÃO 4: Parar pods não essenciais
+  • Cloudflared (já em crash)
+  • Reduzir replicas MCP Server: 2→1
+  • Reduzir replicas Envoy: 2→1
+  • Libera ~2-4 CPU
+
+════════════════════════════════════════════════════════════════════════════════
+🚀 DEPLOY ALTERNATIVO RÁPIDO (Docker)
+════════════════════════════════════════════════════════════════════════════════
+
+Como Qdrant já está rodando em Docker local:
+
+# 1. Iniciar Ollama (local)
+docker run -d --gpus all \
+  -v ollama:/root/.ollama \
+  -p 11434:11434 \
+  --name ollama \
+  ollama/ollama
+
+# 2. Puxar modelo
+docker exec ollama ollama pull qwen2.5-coder:7b
+
+# 3. Iniciar Darwin RAG API (local)
+docker run -d \
+  -p 8091:8091 \
+  --network host \
+  --name darwin-rag \
+  -e QDRANT_URL=localhost \
+  -e OLLAMA_URL=http://localhost:11434 \
+  darwin-rag:latest
+
+# 4. Testar
+curl http://localhost:8091/health
+curl http://localhost:8091/rag-local/status | jq
+
+✅ Sem overhead K8s
+✅ Usa Qdrant já existente
+✅ Funcionando em 2 minutos
+
+════════════════════════════════════════════════════════════════════════════════
+📊 COMPARAÇÃO: K8S vs DOCKER
+════════════════════════════════════════════════════════════════════════════════
+
+| Aspecto | Kubernetes | Docker Local |
+|---------|------------|--------------|
+| Recursos | 10 CPU necessários | 2-4 CPU |
+| Setup | Aguardando recursos | 2 min |
+| Escalabilidade | ✅ HPA automático | ❌ Manual |
+| Alta disponibilidade | ✅ 2-10 replicas | ❌ Single instance |
+| Complexidade | Alta | Baixa |
+| Status atual | Pending | Pode iniciar agora |
+| Qdrant | Novo (20GB PVC) | Já rodando ✅ |
+
+════════════════════════════════════════════════════════════════════════════════
+✅ RESUMO FINAL
+════════════════════════════════════════════════════════════════════════════════
+
+🎉 BUILD: 100% SUCESSO
+  ✅ Darwin-rag:latest image criada
+  ✅ 51 packages instalados
+  ✅ 2.7 min build time
+
+🎉 DEPLOY K8S: 100% EXECUTADO
+  ✅ Namespace darwin-rag criado
+  ✅ 8 recursos deployados (deployments, services, pvc, hpa, ingress)
+  ✅ LoadBalancer exposto: 192.168.3.207:8091
+
+⚠️  PODS: Aguardando CPU disponível
+  • Requer 10 CPU total
+  • Cluster tem ~4-8 CPU livres
+  • Solução: Reduzir recursos OU Docker local
+
+════════════════════════════════════════════════════════════════════════════════
+🎯 RECOMENDAÇÃO
+════════════════════════════════════════════════════════════════════════════════
+
+PARA TESTAR AGORA (5 min):
+  → Use Docker local (comando acima)
+  → Qdrant já está rodando
+  → Funcional em 2 minutos
+
+PARA PRODUÇÃO K8S (15 min):
+  → Opção 1: Reduzir recursos (edit deployment)
+  → Opção 2: Escalar cluster
+  → Opção 3: Liberar CPU (parar cloudflared, reduzir replicas)
+
+════════════════════════════════════════════════════════════════════════════════
+
+Criado: 2025-10-21 07:00 UTC
+Status: ✅ Deploy completo, aguardando recursos
+Docs: DEPLOY_FINAL_SUMMARY.md, K8S_STATUS_ATUAL.md, COMANDOS_DEPLOY.sh
+
+════════════════════════════════════════════════════════════════════════════════
+
+
+

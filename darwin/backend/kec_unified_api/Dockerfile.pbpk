@@ -1,0 +1,114 @@
+# ==============================================================================
+# DARWIN PBPK Plugin - Production Dockerfile with CUDA + R
+# ==============================================================================
+# Requires NVIDIA GPU with CUDA 12.2+
+# Author: Dr. Demetrios Chiuratto Agourakis
+# ==============================================================================
+
+# Stage 1: Builder
+FROM nvidia/cuda:12.2.0-cudnn8-devel-ubuntu22.04 as builder
+
+ENV DEBIAN_FRONTEND=noninteractive
+WORKDIR /build
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y \
+    --no-install-recommends \
+    build-essential \
+    git \
+    python3.11 \
+    python3.11-dev \
+    python3-pip \
+    wget \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install R 4.3
+RUN wget -qO- https://cloud.r-project.org/bin/linux/ubuntu/marutter_pubkey.asc | tee -a /etc/apt/trusted.gpg.d/cran_ubuntu_key.asc && \
+    echo "deb https://cloud.r-project.org/bin/linux/ubuntu jammy-cran40/" | tee -a /etc/apt/sources.list.d/cran-r.list && \
+    apt-get update && apt-get install -y \
+    --no-install-recommends \
+    r-base=4.3.* \
+    r-base-dev=4.3.* \
+    libnlopt-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install R packages
+RUN R -e "install.packages(c('optimx', 'jsonlite', 'ggplot2', 'dplyr', 'nloptr'), repos='https://cloud.r-project.org')"
+
+# Copy requirements and install Python dependencies
+COPY requirements.txt .
+RUN pip3 install --no-cache-dir --user -r requirements.txt
+
+# Stage 2: Runtime
+FROM nvidia/cuda:12.2.0-cudnn8-runtime-ubuntu22.04
+
+LABEL org.opencontainers.image.title="DARWIN PBPK Plugin"
+LABEL org.opencontainers.image.description="DARWIN PBPK System with CUDA + R for pharmacokinetic simulations"
+LABEL org.opencontainers.image.authors="Dr. Demetrios Chiuratto Agourakis"
+LABEL org.opencontainers.image.version="1.5.0"
+LABEL org.opencontainers.image.license="MIT"
+
+ENV DEBIAN_FRONTEND=noninteractive
+WORKDIR /app
+
+# Install runtime dependencies
+RUN apt-get update && apt-get install -y \
+    --no-install-recommends \
+    python3.11 \
+    python3-pip \
+    r-base=4.3.* \
+    libnlopt0 \
+    curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get clean
+
+# Copy R packages from builder
+COPY --from=builder /usr/local/lib/R /usr/local/lib/R
+COPY --from=builder /usr/lib/R /usr/lib/R
+
+# Copy Python packages from builder
+COPY --from=builder /root/.local /root/.local
+ENV PATH=/root/.local/bin:$PATH
+
+# Copy application code
+COPY app ./app
+COPY scripts ./scripts
+COPY data ./data
+COPY main.py .
+
+# Create directories for datasets and models (to be mounted via PVC)
+RUN mkdir -p /mnt/f/datasets/pbpk /mnt/f/ml-models
+
+# Create non-root user
+RUN useradd --create-home --shell /bin/bash darwin && \
+    chown -R darwin:darwin /app /mnt/f
+
+# Switch to non-root user
+USER darwin
+
+# Environment variables
+ENV CUDA_VISIBLE_DEVICES=0
+ENV R_HOME=/usr/lib/R
+ENV PYTHONUNBUFFERED=1
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8001/health || exit 1
+
+# Expose port
+EXPOSE 8001
+
+# Validate GPU availability on startup
+RUN echo '#!/bin/bash\n\
+echo "🔍 Validating CUDA..."\n\
+nvidia-smi || echo "⚠️  GPU not available (CPU fallback)"\n\
+echo "🔍 Validating R..."\n\
+R --version | head -n1\n\
+echo "✅ Environment ready"\n\
+exec "$@"' > /app/entrypoint.sh && chmod +x /app/entrypoint.sh
+
+ENTRYPOINT ["/app/entrypoint.sh"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001", "--workers", "1"]
+
+
+

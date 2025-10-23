@@ -1,0 +1,574 @@
+/**
+ * Effects - Glassmorphism & Motion
+ * Modern visual effects for scientific interface
+ * 
+ * Features:
+ * - Glassmorphism with backdrop blur
+ * - Animated gradients
+ * - Hover effects (scale, glow, shadow)
+ * - Page transitions
+ * - Loading states (skeleton + shimmer)
+ * - Scientific data visualization effects
+ */
+
+/* === GLASSMORPHISM COMPONENTS === */
+
+.glass-card {
+  background: oklch(1 0 0 / 0.1);
+  border: 1px solid oklch(1 0 0 / 0.2);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  transition: all var(--transition-base);
+}
+
+.glass-card:hover {
+  background: oklch(1 0 0 / 0.15);
+  border-color: oklch(1 0 0 / 0.3);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-xl);
+}
+
+.glass-panel {
+  background: oklch(1 0 0 / 0.05);
+  border: 1px solid oklch(1 0 0 / 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.glass-modal {
+  background: oklch(1 0 0 / 0.2);
+  border: 1px solid oklch(1 0 0 / 0.3);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--shadow-2xl);
+}
+
+.glass-button {
+  background: oklch(1 0 0 / 0.1);
+  border: 1px solid oklch(1 0 0 / 0.2);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+}
+
+.glass-button:hover {
+  background: oklch(1 0 0 / 0.2);
+  border-color: oklch(1 0 0 / 0.3);
+  transform: translateY(-1px);
+}
+
+.glass-button:active {
+  transform: translateY(0);
+}
+
+/* === ANIMATED GRADIENTS === */
+
+.gradient-animated {
+  background: linear-gradient(
+    45deg,
+    var(--color-primary-500),
+    var(--color-secondary-500),
+    var(--color-accent-500),
+    var(--color-primary-500)
+  );
+  background-size: 400% 400%;
+  animation: gradientShift 8s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.gradient-pulse {
+  background: linear-gradient(
+    135deg,
+    var(--color-primary-400),
+    var(--color-primary-600)
+  );
+  animation: gradientPulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes gradientPulse {
+  0% { opacity: 0.8; }
+  100% { opacity: 1; }
+}
+
+.gradient-rainbow-animated {
+  background: linear-gradient(
+    45deg,
+    #ff0000,
+    #ff7f00,
+    #ffff00,
+    #00ff00,
+    #0000ff,
+    #4b0082,
+    #9400d3,
+    #ff0000
+  );
+  background-size: 400% 400%;
+  animation: rainbowShift 10s ease infinite;
+}
+
+@keyframes rainbowShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* === HOVER EFFECTS === */
+
+.hover-lift-glow {
+  transition: all var(--transition-base);
+  position: relative;
+  overflow: hidden;
+}
+
+.hover-lift-glow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    45deg,
+    transparent,
+    oklch(var(--color-primary-500) / 0.1),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity var(--transition-base);
+  pointer-events: none;
+}
+
+.hover-lift-glow:hover {
+  transform: translateY(-4px);
+  box-shadow: 
+    0 10px 25px oklch(0 0 0 / 0.15),
+    0 0 20px oklch(var(--color-primary-500) / 0.2);
+}
+
+.hover-lift-glow:hover::before {
+  opacity: 1;
+}
+
+.hover-scale-glow {
+  transition: all var(--transition-base);
+}
+
+.hover-scale-glow:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 30px oklch(var(--color-primary-500) / 0.3);
+}
+
+.hover-rotate {
+  transition: transform var(--transition-base);
+}
+
+.hover-rotate:hover {
+  transform: rotate(5deg) scale(1.05);
+}
+
+.hover-tilt {
+  transition: transform var(--transition-base);
+  transform-style: preserve-3d;
+}
+
+.hover-tilt:hover {
+  transform: perspective(1000px) rotateX(10deg) rotateY(10deg);
+}
+
+/* === LOADING STATES === */
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    oklch(0.9 0.01 0),
+    oklch(0.95 0.01 0),
+    oklch(0.9 0.01 0)
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius-md);
+}
+
+@keyframes skeletonShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-text {
+  height: 1em;
+  margin-bottom: 0.5em;
+}
+
+.skeleton-text:last-child {
+  width: 60%;
+}
+
+.skeleton-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+}
+
+.skeleton-button {
+  height: 40px;
+  width: 120px;
+  border-radius: var(--radius-md);
+}
+
+.skeleton-card {
+  height: 200px;
+  border-radius: var(--radius-lg);
+}
+
+/* === PULSE EFFECTS === */
+
+.pulse-ring {
+  position: relative;
+}
+
+.pulse-ring::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--color-primary-500);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: pulseRing 2s ease-out infinite;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: translate(-50%, -50%) scale(0.8);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2);
+    opacity: 0;
+  }
+}
+
+.pulse-dot {
+  position: relative;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: var(--color-primary-500);
+  border-radius: 50%;
+  animation: pulseDot 1.5s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.7;
+  }
+}
+
+/* === SCIENTIFIC DATA EFFECTS === */
+
+.data-point {
+  position: relative;
+  transition: all var(--transition-fast);
+}
+
+.data-point:hover {
+  transform: scale(1.2);
+  z-index: 10;
+}
+
+.data-point::after {
+  content: attr(data-value);
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: oklch(0.1 0.01 0 / 0.9);
+  color: white;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+  pointer-events: none;
+}
+
+.data-point:hover::after {
+  opacity: 1;
+}
+
+.chart-line {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: drawLine 2s ease-in-out forwards;
+}
+
+@keyframes drawLine {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.chart-area {
+  opacity: 0;
+  animation: fadeInArea 1s ease-in-out 0.5s forwards;
+}
+
+@keyframes fadeInArea {
+  to {
+    opacity: 0.3;
+  }
+}
+
+/* === PAGE TRANSITIONS === */
+
+.page-enter {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.page-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+  transition: all var(--transition-base);
+}
+
+.page-exit {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.page-exit-active {
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: all var(--transition-base);
+}
+
+.slide-enter {
+  transform: translateX(100%);
+}
+
+.slide-enter-active {
+  transform: translateX(0);
+  transition: transform var(--transition-base);
+}
+
+.slide-exit {
+  transform: translateX(0);
+}
+
+.slide-exit-active {
+  transform: translateX(-100%);
+  transition: transform var(--transition-base);
+}
+
+/* === FOCUS EFFECTS === */
+
+.focus-glow {
+  transition: all var(--transition-fast);
+}
+
+.focus-glow:focus {
+  outline: none;
+  box-shadow: 
+    0 0 0 3px oklch(var(--color-primary-500) / 0.3),
+    var(--shadow-lg);
+}
+
+.focus-ring-animated {
+  position: relative;
+}
+
+.focus-ring-animated:focus::before {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  background: linear-gradient(
+    45deg,
+    var(--color-primary-500),
+    var(--color-secondary-500),
+    var(--color-accent-500),
+    var(--color-primary-500)
+  );
+  border-radius: inherit;
+  z-index: -1;
+  animation: gradientShift 2s linear infinite;
+}
+
+/* === SCIENTIFIC VISUALIZATION EFFECTS === */
+
+.molecule-rotate {
+  animation: moleculeRotate 20s linear infinite;
+}
+
+@keyframes moleculeRotate {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+
+.network-pulse {
+  animation: networkPulse 3s ease-in-out infinite;
+}
+
+@keyframes networkPulse {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.data-flow {
+  position: relative;
+  overflow: hidden;
+}
+
+.data-flow::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    oklch(var(--color-primary-500) / 0.2),
+    transparent
+  );
+  animation: dataFlow 2s ease-in-out infinite;
+}
+
+@keyframes dataFlow {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+
+/* === DARK MODE ADJUSTMENTS === */
+
+@media (prefers-color-scheme: dark) {
+  .glass-card {
+    background: oklch(0 0 0 / 0.2);
+    border-color: oklch(1 0 0 / 0.1);
+  }
+
+  .glass-card:hover {
+    background: oklch(0 0 0 / 0.3);
+    border-color: oklch(1 0 0 / 0.2);
+  }
+
+  .glass-panel {
+    background: oklch(0 0 0 / 0.1);
+    border-color: oklch(1 0 0 / 0.05);
+  }
+
+  .glass-modal {
+    background: oklch(0 0 0 / 0.3);
+    border-color: oklch(1 0 0 / 0.2);
+  }
+
+  .glass-button {
+    background: oklch(0 0 0 / 0.2);
+    border-color: oklch(1 0 0 / 0.1);
+  }
+
+  .glass-button:hover {
+    background: oklch(0 0 0 / 0.3);
+    border-color: oklch(1 0 0 / 0.2);
+  }
+
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      oklch(0.1 0.01 0),
+      oklch(0.15 0.01 0),
+      oklch(0.1 0.01 0)
+    );
+  }
+}
+
+/* === RESPONSIVE ADJUSTMENTS === */
+
+@media (max-width: 768px) {
+  .hover-lift-glow:hover {
+    transform: translateY(-2px);
+  }
+
+  .hover-scale-glow:hover {
+    transform: scale(1.02);
+  }
+
+  .glass-card {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+}
+
+/* === ACCESSIBILITY === */
+
+@media (prefers-reduced-motion: reduce) {
+  .gradient-animated,
+  .gradient-pulse,
+  .gradient-rainbow-animated,
+  .skeleton,
+  .pulse-ring,
+  .pulse-dot,
+  .chart-line,
+  .chart-area,
+  .molecule-rotate,
+  .network-pulse,
+  .data-flow {
+    animation: none;
+  }
+
+  .hover-lift-glow,
+  .hover-scale-glow,
+  .hover-rotate,
+  .hover-tilt {
+    transition: none;
+  }
+
+  .hover-lift-glow:hover,
+  .hover-scale-glow:hover,
+  .hover-rotate:hover,
+  .hover-tilt:hover {
+    transform: none;
+  }
+}
+
+/* === HIGH CONTRAST MODE === */
+
+@media (prefers-contrast: high) {
+  .glass-card,
+  .glass-panel,
+  .glass-modal,
+  .glass-button {
+    background: oklch(1 0 0 / 0.9);
+    border: 2px solid oklch(0 0 0 / 0.8);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

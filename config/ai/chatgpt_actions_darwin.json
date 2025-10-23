@@ -1,0 +1,263 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DARWIN",
+    "version": "1.0.0",
+    "description": "DARWIN Meta-Research Brain - Unified Memory, AI Chat & Scientific Discovery"
+  },
+  "servers": [
+    {
+      "url": "https://gpt.agourakis.med.br"
+    }
+  ],
+  "paths": {
+    "/api/v1/mcp/search-gcs": {
+      "get": {
+        "operationId": "searchMemory",
+        "summary": "Search conversations",
+        "description": "Search across all saved conversations from Claude Code, Claude Desktop, and ChatGPT",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Search query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search results"
+          }
+        }
+      }
+    },
+    "/api/v1/mcp/save-gcs": {
+      "post": {
+        "operationId": "saveMemory",
+        "summary": "Save conversation",
+        "description": "Save current conversation to unified memory system",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                },
+                "required": ["title", "content"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Conversation saved"
+          }
+        }
+      }
+    },
+    "/api/v1/custom-gpt/chat": {
+      "post": {
+        "operationId": "aiChat",
+        "summary": "General AI chat",
+        "description": "General purpose AI chat using Gemini 2.5 Flash",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": ["message"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "AI response"
+          }
+        }
+      }
+    },
+    "/api/v1/custom-gpt/chat/philosophy": {
+      "post": {
+        "operationId": "aiChatPhilosophy",
+        "summary": "Philosophy chat",
+        "description": "AI chat specialized in philosophical discussions and analysis",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": ["message"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Philosophical analysis"
+          }
+        }
+      }
+    },
+    "/api/v1/custom-gpt/chat/mathematical": {
+      "post": {
+        "operationId": "aiChatMath",
+        "summary": "Math chat",
+        "description": "AI chat specialized in mathematics, logic, and computational topics",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": ["message"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Mathematical analysis"
+          }
+        }
+      }
+    },
+    "/api/v1/custom-gpt/chat/research": {
+      "post": {
+        "operationId": "aiChatResearch",
+        "summary": "Research chat",
+        "description": "AI chat specialized in scientific research and methodology",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": ["message"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Research-oriented analysis"
+          }
+        }
+      }
+    },
+    "/api/v1/custom-gpt/chat/cross-domain": {
+      "post": {
+        "operationId": "aiChatCrossDomain",
+        "summary": "Cross-domain chat",
+        "description": "AI chat specialized in interdisciplinary connections and synthesis",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": ["message"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Interdisciplinary analysis"
+          }
+        }
+      }
+    },
+    "/api/v1/custom-gpt/chat/biomaterials": {
+      "post": {
+        "operationId": "aiChatBiomaterials",
+        "summary": "Biomaterials chat",
+        "description": "AI chat specialized in materials science and bioengineering",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": {
+                    "type": "string"
+                  }
+                },
+                "required": ["message"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Biomaterials analysis"
+          }
+        }
+      }
+    },
+    "/api/v1/custom-gpt/ai/status": {
+      "get": {
+        "operationId": "getAIStatus",
+        "summary": "Get AI status",
+        "description": "Check status of AI providers (Vertex AI, Ollama)",
+        "responses": {
+          "200": {
+            "description": "AI provider status"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [
+    {
+      "BearerAuth": []
+    }
+  ]
+}

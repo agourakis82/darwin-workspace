@@ -1,0 +1,120 @@
+═══════════════════════════════════════════════════════════════════
+  DARWIN RAG++ K8S - STATUS FINAL - Error 1033  
+═══════════════════════════════════════════════════════════════════
+
+📅 Data: 2025-10-21 21:30 UTC
+🎯 Status: ⚠️ REQUER AÇÃO MANUAL NO CLOUDFLARE DASHBOARD
+
+───────────────────────────────────────────────────────────────────
+  🔴 PROBLEMA
+───────────────────────────────────────────────────────────────────
+
+Custom GPT retornando Error 1033/502 (Cloudflare Tunnel error)
+
+CAUSA RAIZ:
+1. Insufficient CPU → Cloudflared em CrashLoopBackOff
+   └─ ✅ RESOLVIDO: Reduzimos Ollama de 4000m para 500m
+
+2. Service ClusterIP não responde → 502 Bad Gateway
+   └─ ❌ NÃO RESOLVIDO: Bug do K3s, ClusterIP não roteia
+
+3. API Cloudflare bloqueada → Não conseguimos atualizar config
+   └─ ❌ REQUER AÇÃO MANUAL VIA DASHBOARD
+
+───────────────────────────────────────────────────────────────────
+  ✅ O QUE FUNCIONA AGORA
+───────────────────────────────────────────────────────────────────
+
+✅ Cloudflared: Running (2 replicas)
+✅ Darwin RAG API: Running, acessível via LoadBalancer
+✅ LoadBalancer IP: 192.168.3.207:8091 → FUNCIONA PERFEITAMENTE
+✅ Qdrant: Connected (0 vectors)
+✅ Ollama: Accessible at http://ollama-service:11434
+
+Teste do LoadBalancer:
+$ curl http://192.168.3.207:8091/health
+{"status":"healthy","service":"DARWIN Meta-Research Brain"...}
+
+───────────────────────────────────────────────────────────────────
+  ⚠️ AÇÃO NECESSÁRIA (URGENTE)
+───────────────────────────────────────────────────────────────────
+
+🌐 Atualizar Cloudflare Tunnel Configuration via Dashboard:
+
+1. Acesse: https://dash.cloudflare.com/
+   Login: (seu email)
+   Senha: Urso1982
+
+2. Vá para: Zero Trust → Networks → Tunnels
+   Tunnel ID: 641d26a6-c464-4180-85e9-2f713b3a5535
+
+3. Edit → Public Hostnames → gpt.agourakis.med.br
+   
+   ALTERAR DE:
+   ❌ http://10.43.164.40:8091 (ClusterIP quebrado)
+   
+   PARA:
+   ✅ http://192.168.3.207:8091 (LoadBalancer)
+   
+   TLS Verify: DESABILITAR
+   Connect Timeout: 60s
+
+4. Save → Aguardar 60s para propagação
+
+───────────────────────────────────────────────────────────────────
+  📋 VALIDAÇÃO APÓS CORRIGIR
+───────────────────────────────────────────────────────────────────
+
+$ curl https://gpt.agourakis.med.br/health
+└─ Deve retornar: {"status":"healthy"...}
+
+$ curl https://gpt.agourakis.med.br/rag-local/status
+└─ Deve retornar: {"available":true,"health":{"healthy":true...}}
+
+Custom GPT:
+"Call the gpt.agourakis.med.br API with the getHealth operation"
+└─ Deve retornar: Status ✅ Healthy
+
+───────────────────────────────────────────────────────────────────
+  📊 RECURSOS DO CLUSTER (OTIMIZADOS)
+───────────────────────────────────────────────────────────────────
+
+ANTES (over-committed):
+  darwin-rag/ollama:      4000m CPU
+  darwin-rag/qdrant:      1000m CPU
+  darwin-rag/darwin-api:  1000m CPU (2 replicas)
+  darwin/cloudflared:     200m CPU (0 running - Insufficient CPU)
+  TOTAL:                  ~10000m CPU (8000m available)
+
+DEPOIS (balanced):
+  darwin-rag/ollama:      500m CPU ✅
+  darwin-rag/qdrant:      1000m CPU
+  darwin-rag/darwin-api:  500m CPU (1 replica) ✅
+  darwin/cloudflared:     100m CPU (2 running) ✅
+  TOTAL:                  ~4000m CPU
+
+───────────────────────────────────────────────────────────────────
+  🔧 DOCUMENTAÇÃO GERADA
+───────────────────────────────────────────────────────────────────
+
+📄 FIX_CLOUDFLARE_DASHBOARD.md
+   └─ Guia completo para correção via Dashboard
+
+📄 PROBLEMA_RESOLVIDO_FINAL.md
+   └─ Histórico da correção de CPU
+
+───────────────────────────────────────────────────────────────────
+  🚀 PRÓXIMOS PASSOS
+───────────────────────────────────────────────────────────────────
+
+1. ⚠️ Corrigir Cloudflare Tunnel no Dashboard (VOCÊ)
+2. ✅ Testar endpoints públicos (curl)
+3. ✅ Testar Custom GPT no ChatGPT
+4. 📝 Popular Qdrant com dados (opcional)
+5. 🎯 Ativar Agentic/Graph/Hippo RAG (futuro)
+
+═══════════════════════════════════════════════════════════════════
+  FIM DO RELATÓRIO
+═══════════════════════════════════════════════════════════════════
+
+

@@ -1,0 +1,64 @@
+cff-version: 1.2.0
+title: "DARWIN 2.0 - Distributed AI Research With Integrated Networks"
+message: "If you use this software in your research, please cite it using the metadata from this file."
+type: software
+authors:
+  - family-names: Agourakis
+    given-names: Demetrios Chiuratto
+    orcid: "https://orcid.org/0000-0002-8596-5097"
+    email: demetrios@agourakis.med.br
+    affiliation: "Independent Researcher"
+  - family-names: Chiuratto Agourakis
+    given-names: Dionisio
+    affiliation: "Independent Researcher"
+repository-code: "https://github.com/agourakis82/kec-biomaterials-scaffolds"
+url: "https://darwin.agourakis.med.br"
+abstract: "DARWIN 2.0 is an advanced scientific discovery platform that combines artificial intelligence, knowledge graphs, and multi-agent systems to accelerate research across biomaterials science, chemistry, medicine, physics, and complex systems. The platform features a modular plugin architecture with specialized agents for literature analysis, hypothesis generation, experimental design, and scientific validation."
+keywords:
+  - artificial-intelligence
+  - scientific-discovery
+  - knowledge-graphs
+  - multi-agent-systems
+  - biomaterials
+  - computational-chemistry
+  - drug-discovery
+  - clinical-decision-support
+  - meta-science
+  - research-automation
+  - quantum-chemistry
+  - scaffolds
+  - kec-method
+  - percolation-theory
+  - heliobiology
+version: "2.0.0"
+date-released: "2025-10-16"
+license: MIT
+doi: "10.5281/zenodo.PENDING"
+identifiers:
+  - type: url
+    value: "https://darwin.agourakis.med.br"
+    description: "Production deployment"
+  - type: url
+    value: "https://mcp.agourakis.med.br"
+    description: "MCP integration endpoint"
+preferred-citation:
+  type: software
+  title: "DARWIN 2.0 - Distributed AI Research With Integrated Networks"
+  authors:
+    - family-names: Agourakis
+      given-names: Demetrios Chiuratto
+      orcid: "https://orcid.org/0000-0002-8596-5097"
+    - family-names: Chiuratto Agourakis
+      given-names: Dionisio
+  year: 2025
+  version: "2.0.0"
+  doi: "10.5281/zenodo.PENDING"
+  url: "https://github.com/agourakis82/kec-biomaterials-scaffolds"
+references:
+  - type: article
+    title: "Knowledge-Enhanced Connections (KEC) methodology for biomaterials scaffolds"
+    authors:
+      - family-names: Agourakis
+        given-names: Demetrios Chiuratto
+    year: 2024
+    notes: "Foundational methodology implemented in DARWIN 2.0"

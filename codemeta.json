@@ -1,0 +1,142 @@
+{
+  "@context": "https://doi.org/10.5063/schema/codemeta-2.0",
+  "@type": "SoftwareSourceCode",
+  "name": "DARWIN 2.0 - Distributed AI Research With Integrated Networks",
+  "description": "DARWIN 2.0 is an advanced scientific discovery platform that combines artificial intelligence, knowledge graphs, and multi-agent systems to accelerate research across biomaterials science, chemistry, medicine, physics, and complex systems.",
+  "version": "2.0.0",
+  "identifier": "https://doi.org/10.5281/zenodo.PENDING",
+  "codeRepository": "https://github.com/agourakis82/kec-biomaterials-scaffolds",
+  "dateCreated": "2024-01-01",
+  "dateModified": "2025-10-16",
+  "datePublished": "2025-10-16",
+  "license": "https://spdx.org/licenses/MIT",
+  "author": [
+    {
+      "@type": "Person",
+      "givenName": "Demetrios Chiuratto",
+      "familyName": "Agourakis",
+      "email": "demetrios@agourakis.med.br",
+      "@id": "https://orcid.org/0000-0002-8596-5097",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Independent Researcher"
+      }
+    },
+    {
+      "@type": "Person",
+      "givenName": "Dionisio",
+      "familyName": "Chiuratto Agourakis",
+      "affiliation": {
+        "@type": "Organization",
+        "name": "Independent Researcher"
+      }
+    }
+  ],
+  "maintainer": [
+    {
+      "@type": "Person",
+      "givenName": "Demetrios Chiuratto",
+      "familyName": "Agourakis",
+      "email": "demetrios@agourakis.med.br",
+      "@id": "https://orcid.org/0000-0002-8596-5097"
+    }
+  ],
+  "programmingLanguage": [
+    {
+      "@type": "ComputerLanguage",
+      "name": "Python",
+      "version": "3.11",
+      "url": "https://www.python.org"
+    },
+    {
+      "@type": "ComputerLanguage",
+      "name": "TypeScript",
+      "url": "https://www.typescriptlang.org"
+    }
+  ],
+  "runtimePlatform": [
+    "Python 3.11+",
+    "Node.js 20+",
+    "Kubernetes",
+    "Docker"
+  ],
+  "operatingSystem": [
+    "Linux",
+    "macOS",
+    "Windows"
+  ],
+  "applicationCategory": "Scientific Software",
+  "keywords": [
+    "artificial-intelligence",
+    "scientific-discovery",
+    "knowledge-graphs",
+    "multi-agent-systems",
+    "biomaterials",
+    "computational-chemistry",
+    "drug-discovery",
+    "clinical-decision-support",
+    "meta-science",
+    "research-automation",
+    "quantum-chemistry",
+    "scaffolds",
+    "kec-method",
+    "percolation-theory",
+    "heliobiology",
+    "machine-learning",
+    "deep-learning"
+  ],
+  "softwareRequirements": [
+    "FastAPI",
+    "PyTorch",
+    "LangChain",
+    "OpenAI API",
+    "ChromaDB",
+    "RDKit",
+    "NetworkX",
+    "SciPy",
+    "NumPy",
+    "Pandas",
+    "Next.js",
+    "React",
+    "Kubernetes",
+    "Docker"
+  ],
+  "developmentStatus": "active",
+  "referencePublication": {
+    "@type": "ScholarlyArticle",
+    "name": "Knowledge-Enhanced Connections (KEC) methodology for biomaterials scaffolds",
+    "author": [
+      {
+        "@type": "Person",
+        "givenName": "Demetrios Chiuratto",
+        "familyName": "Agourakis"
+      }
+    ],
+    "datePublished": "2024"
+  },
+  "readme": "https://github.com/agourakis82/kec-biomaterials-scaffolds/blob/main/README.md",
+  "softwareHelp": {
+    "@type": "WebPage",
+    "url": "https://github.com/agourakis82/kec-biomaterials-scaffolds/tree/main/docs"
+  },
+  "issueTracker": "https://github.com/agourakis82/kec-biomaterials-scaffolds/issues",
+  "contIntegration": "https://github.com/agourakis82/kec-biomaterials-scaffolds/actions",
+  "releaseNotes": "https://github.com/agourakis82/kec-biomaterials-scaffolds/releases",
+  "funding": "Self-funded research project",
+  "isAccessibleForFree": true,
+  "softwareVersion": "2.0.0",
+  "targetProduct": {
+    "@type": "SoftwareApplication",
+    "name": "DARWIN Platform",
+    "url": "https://darwin.agourakis.med.br",
+    "operatingSystem": "Web-based",
+    "applicationCategory": "Scientific Research Platform"
+  }
+}
+
+
+
+
+
+
+

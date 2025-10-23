@@ -1,0 +1,106 @@
+╔══════════════════════════════════════════════════════════════════╗
+║  🚨 DIAGNÓSTICO URGENTE - Darwin RAG API                        ║
+║  Data: 2025-10-22 09:35 UTC                                      ║
+╚══════════════════════════════════════════════════════════════════╝
+
+❌ PROBLEMA CRÍTICO IDENTIFICADO
+════════════════════════════════════════════════════════════════════
+  Pod darwin-rag-api está CRASHEANDO continuamente
+  
+  Restarts: 6 em 8 horas (aumentando)
+  Status: Running mas instável
+  Ready: 1/1 (falso positivo - crash após readiness probe)
+
+🔍 CAUSA RAIZ
+════════════════════════════════════════════════════════════════════
+  O pod inicia, passa no readiness probe, mas crasha após
+  servir alguns requests. Provável:
+  
+  1. Lazy loading do Embedding Model causando timeout/OOM
+  2. Inicialização do Qdrant Memory travando
+  3. Conflito de routers durante bootstrap
+
+📊 EVIDÊNCIAS
+════════════════════════════════════════════════════════════════════
+  ✅ /health via Cloudflare: 200 OK (mas pode ser cache)
+  ❌ /rag-local/status via Cloudflare: 502 Bad Gateway
+  ❌ Port-forward falha após 10s
+  ❌ Connection refused ao testar internamente
+
+⚠️  SITUAÇÃO ATUAL
+════════════════════════════════════════════════════════════════════
+  • Frontend/Backend: ❌ INOPERANTE
+  • Qdrant: ✅ FUNCIONAL (10 vetores)
+  • Custom GPT: ❌ NÃO PODE SER TESTADO
+
+🎯 SOLUÇÃO IMEDIATA (3 ETAPAS)
+════════════════════════════════════════════════════════════════════
+
+ETAPA 1: Remover Lazy Loading (reverter)
+────────────────────────────────────────────────────────────────────
+  O lazy loading do SentenceTransformer pode estar causando
+  timeout no primeiro request.
+  
+  Ação: Reverter app/services/qdrant_memory.py para carregar
+  embedding model na inicialização (como era antes)
+
+ETAPA 2: Simplificar Inicialização
+────────────────────────────────────────────────────────────────────
+  Comentar temporariamente a tentativa de inicializar:
+  - Ultimate RAG Local
+  - Qdrant Memory
+  - Embedding models pesados
+  
+  Manter apenas:
+  - FastAPI básico
+  - Health endpoint
+  - Routers simples
+
+ETAPA 3: Rebuild Minimalista
+────────────────────────────────────────────────────────────────────
+  1. Rebuild com apenas o essencial
+  2. Deploy e aguardar estabilidade (0 restarts por 10 min)
+  3. Re-adicionar features gradualmente
+
+🔧 ALTERNATIVA RÁPIDA
+════════════════════════════════════════════════════════════════════
+  Se tempo é crítico:
+  
+  1. Usar imagem anterior que funcionava
+  2. Ou: Desabilitar RAG++ temporariamente
+  3. Subir apenas endpoints básicos
+  4. Debugar RAG++ separadamente
+
+📝 COMANDOS PARA EXECUTAR
+════════════════════════════════════════════════════════════════════
+
+# Ver logs do crash
+kubectl logs -n darwin-rag darwin-rag-api-597997fb7b-4tqqh --previous
+
+# Verificar resource usage (pode ser OOM)
+kubectl top pod -n darwin-rag darwin-rag-api-597997fb7b-4tqqh
+
+# Aumentar resources temporariamente (se OOM)
+kubectl set resources deployment/darwin-rag-api -n darwin-rag \
+  --limits=memory=8Gi,cpu=4000m \
+  --requests=memory=4Gi,cpu=2000m
+
+🚀 RECOMENDAÇÃO FINAL
+════════════════════════════════════════════════════════════════════
+  OPÇÃO A (Rápida): Reverter para imagem anterior estável
+  OPÇÃO B (Correta): Debugar e fixar lazy loading / inicialização
+  
+  Minha recomendação: OPÇÃO A agora, OPÇÃO B depois
+  
+  Motivo: Frontend precisa subir AGORA. Podemos otimizar depois.
+
+📞 AGUARDO SUA DECISÃO
+════════════════════════════════════════════════════════════════════
+  A) Reverter para imagem anterior
+  B) Debugar e fixar o código atual
+  C) Rebuild minimalista sem RAG
+  D) Aumentar resources e tentar de novo
+  
+  Qual opção prefere? 🤔
+
+

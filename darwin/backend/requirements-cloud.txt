@@ -1,0 +1,69 @@
+# =============================================================================
+# DARWIN CLOUD - Lightweight Requirements for GCP Cloud Run
+# Apenas dependências essenciais - sem JAX, GPU, transformers, etc
+# =============================================================================
+
+# ==================== CORE FRAMEWORK ====================
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.8.0
+starlette>=0.37.0
+pydantic-settings>=2.4.0
+
+# ==================== BASIC DEPENDENCIES ====================
+typing-extensions>=4.8.0
+httpx>=0.25.0
+aiofiles>=23.2.0
+python-multipart>=0.0.6
+python-dotenv>=1.0.0
+pyyaml>=6.0.1
+
+# ==================== MINIMAL SCIENTIFIC COMPUTING ====================
+numpy>=1.26.0
+pandas>=2.1.0
+scipy>=1.11.0
+scikit-learn>=1.3.0
+networkx>=3.2.0
+
+# ==================== OBSERVABILITY ====================
+structlog>=23.2.0
+rich>=13.6.0
+
+# ==================== AI PROVIDERS ====================
+openai>=1.43.0
+anthropic>=0.31.0
+google-generativeai>=0.3.0
+
+# ==================== WEB DEPENDENCIES ====================
+jinja2>=3.1.0
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+
+# ==================== DATA SERIALIZATION ====================
+orjson>=3.9.0
+
+# ==================== GCP CLOUD INTEGRATION ====================
+google-cloud-aiplatform>=1.38.0,<2.0.0      # Vertex AI
+google-cloud-bigquery>=3.11.0,<4.0.0        # BigQuery (optional)
+google-cloud-secret-manager>=2.16.0,<3.0.0  # Secret Manager (optional)
+
+# ==================== SECURITY & AUTH ====================
+passlib[bcrypt]>=1.7.4,<2.0.0
+python-jose[cryptography]>=3.3.0,<4.0.0
+
+# ==================== RSS FEED & DISCOVERY (lightweight) ====================
+feedparser>=6.0.0,<7.0.0
+python-dateutil>=2.8.0,<3.0.0
+asyncio-throttle>=1.0.0,<2.0.0
+apscheduler>=3.10.0,<4.0.0
+
+# ==================== OPTIMIZATION (lightweight) ====================
+scikit-optimize>=0.9.0,<1.0.0
+numba>=0.58.0,<1.0.0
+
+# ==================== REMOVED FOR CLOUD (too heavy) ====================
+# jax, jaxlib - LOCAL ONLY (GPU)
+# pyautogen - LOCAL ONLY (requires local models)
+# transformers - Too heavy, use Vertex AI instead
+# chromadb - Use remote via Cloudflare Tunnel
+# deap, pymoo - Heavy optimization libs

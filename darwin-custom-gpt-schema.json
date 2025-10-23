@@ -1,0 +1,302 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "DARWIN 2.0 Semantic Memory API",
+    "description": "Save and search information in DARWIN's semantic memory system. Perfect for remembering research notes, scientific findings, and knowledge across domains.",
+    "version": "2.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://gpt.agourakis.med.br"
+    }
+  ],
+  "paths": {
+    "/api/v1/memory/save": {
+      "post": {
+        "operationId": "saveMemory",
+        "summary": "Save information to semantic memory",
+        "description": "Store research notes, facts, or any information for later retrieval. This safely saves data to your personal knowledge base for future reference.",
+        "tags": ["write", "personal-data"],
+        "security": [{"OAuth2Auth": ["write"]}, {"ApiKeyAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["content", "title"],
+                "properties": {
+                  "content": {
+                    "type": "string",
+                    "description": "The information to save (research notes, observations, facts, etc.)"
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "A descriptive title for this memory"
+                  },
+                  "domain": {
+                    "type": "string",
+                    "enum": ["general", "biomaterials", "chemistry", "medicine", "pharmacology", "mathematics", "physics", "quantum", "philosophy", "infrastructure"],
+                    "default": "general",
+                    "description": "Knowledge domain for categorization"
+                  },
+                  "platform": {
+                    "type": "string",
+                    "default": "chatgpt",
+                    "description": "Platform identifier"
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Tags for categorization (e.g., ['research', 'important'])"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Memory saved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "conversation_id": {
+                      "type": "string",
+                      "description": "Unique ID for this memory"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "indexed": {
+                      "type": "boolean"
+                    },
+                    "stored_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid input"
+          },
+          "401": {
+            "description": "Unauthorized - invalid API key"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api/v1/memory/search": {
+      "post": {
+        "operationId": "searchMemory",
+        "summary": "Search semantic memory",
+        "description": "Find previously saved information using natural language queries. This is a safe read-only operation that retrieves existing data from your personal knowledge base.",
+        "tags": ["read-only", "safe"],
+        "security": [{"OAuth2Auth": ["read"]}, {"ApiKeyAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["query"],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "Natural language search query"
+                  },
+                  "top_k": {
+                    "type": "integer",
+                    "default": 5,
+                    "minimum": 1,
+                    "maximum": 20,
+                    "description": "Number of results to return"
+                  },
+                  "domain": {
+                    "type": "string",
+                    "enum": ["general", "biomaterials", "chemistry", "medicine", "pharmacology", "mathematics", "physics", "quantum", "philosophy", "infrastructure"],
+                    "description": "Filter results by domain (optional)"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "query": {
+                      "type": "string"
+                    },
+                    "total_results": {
+                      "type": "integer"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "conversation_id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "content": {
+                            "type": "string"
+                          },
+                          "score": {
+                            "type": "number",
+                            "description": "Relevance score (0-1)"
+                          },
+                          "domain": {
+                            "type": "string"
+                          },
+                          "tags": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "created_at": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid input"
+          },
+          "401": {
+            "description": "Unauthorized - invalid API key"
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "operationId": "checkHealth",
+        "summary": "Check system health",
+        "description": "Verify that DARWIN system is operational. This is a safe read-only operation to check system status.",
+        "tags": ["read-only", "system-status"],
+        "responses": {
+          "200": {
+            "description": "System status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "service": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "uptime_seconds": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error"
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "read-only",
+      "description": "Safe read-only operations that only retrieve existing data"
+    },
+    {
+      "name": "write",
+      "description": "Operations that save data to your personal knowledge base"
+    },
+    {
+      "name": "personal-data",
+      "description": "Operations involving your personal data and memories"
+    },
+    {
+      "name": "system-status",
+      "description": "System health and status checking operations"
+    }
+  ],
+  "components": {
+    "schemas": {},
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "API Key",
+        "description": "API Key for Custom GPT access. Use: darwin-gpt-2024-secure-key"
+      },
+      "OAuth2Auth": {
+        "type": "oauth2",
+        "description": "OAuth 2.0 authentication for ChatGPT integration",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://gpt.agourakis.med.br/oauth/authorize",
+            "tokenUrl": "https://gpt.agourakis.med.br/oauth/token",
+            "scopes": {
+              "read": "Read access to semantic memory",
+              "write": "Write access to semantic memory", 
+              "admin": "Full administrative access"
+            }
+          },
+          "clientCredentials": {
+            "tokenUrl": "https://gpt.agourakis.med.br/oauth/token",
+            "scopes": {
+              "read": "Read access to semantic memory",
+              "write": "Write access to semantic memory",
+              "admin": "Full administrative access"
+            }
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "OAuth2Auth": ["read", "write"]
+    },
+    {
+      "ApiKeyAuth": []
+    }
+  ]
+}
+

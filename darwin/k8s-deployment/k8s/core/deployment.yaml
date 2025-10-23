@@ -1,0 +1,72 @@
+---
+# DARWIN Core API Deployment
+# Author: Dr. Demetrios Chiuratto Agourakis
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: darwin-core
+  namespace: darwin
+  labels:
+    app: darwin-core
+    version: v2.0.0
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: darwin-core
+  template:
+    metadata:
+      labels:
+        app: darwin-core
+        version: v2.0.0
+    spec:
+      containers:
+        - name: darwin-core
+          image: darwin/core:2.0.0  # Update with your registry
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: DATABASE_URL
+              value: postgresql://darwin:$(POSTGRES_PASSWORD)@postgres.darwin-db.svc.cluster.local:5432/darwin
+            - name: QDRANT_URL
+              value: http://qdrant.darwin-db.svc.cluster.local:6333
+            - name: USE_QDRANT
+              value: "true"
+            - name: ENVIRONMENT
+              value: production
+            - name: LOG_LEVEL
+              value: INFO
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: password
+                  optional: true
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "500m"
+            limits:
+              memory: "2Gi"
+              cpu: "2000m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 40
+            periodSeconds: 30
+            timeoutSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+            timeoutSeconds: 5
+      restartPolicy: Always
+
+
+

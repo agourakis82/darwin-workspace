@@ -1,0 +1,121 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: darwin-plugin-biomaterials
+  namespace: darwin
+  labels:
+    app: darwin-plugin-biomaterials
+    component: plugin
+    version: v2.0.0
+spec:
+  replicas: 1  # Single replica (GPU expensive)
+  selector:
+    matchLabels:
+      app: darwin-plugin-biomaterials
+  template:
+    metadata:
+      labels:
+        app: darwin-plugin-biomaterials
+        component: plugin
+        version: v2.0.0
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8001"
+    spec:
+      # Run as non-root
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      
+      containers:
+      - name: biomaterials
+        image: darwin-plugin-biomaterials:2.0.0
+        imagePullPolicy: IfNotPresent
+        
+        ports:
+        - name: http
+          containerPort: 8001
+          protocol: TCP
+        - name: grpc
+          containerPort: 50052
+          protocol: TCP
+        
+        env:
+        - name: CUDA_VISIBLE_DEVICES
+          value: "0"  # Use first GPU
+        - name: NVIDIA_VISIBLE_DEVICES
+          value: "all"
+        - name: NVIDIA_DRIVER_CAPABILITIES
+          value: "compute,utility"
+        
+        # Resource limits - Reduzido para funcionar sem GPU dedicado
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "500m"
+            # nvidia.com/gpu: "1"  # GPU opcional - descomentar quando disponível
+          limits:
+            memory: "4Gi"
+            cpu: "1000m"
+            # nvidia.com/gpu: "1"
+        
+        # Probes
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8001
+          initialDelaySeconds: 60  # GPU initialization takes time
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8001
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+        
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8001
+          initialDelaySeconds: 0
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 12  # 120 seconds for GPU init
+      
+      # Node selector for GPU nodes (comentado para funcionar sem GPU)
+      # nodeSelector:
+      #   nvidia.com/gpu: "true"
+      
+      # Tolerations for GPU nodes (comentado)
+      # tolerations:
+      # - key: nvidia.com/gpu
+      #   operator: Exists
+      #   effect: NoSchedule
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: darwin-plugin-biomaterials
+  namespace: darwin
+  labels:
+    app: darwin-plugin-biomaterials
+spec:
+  type: ClusterIP
+  selector:
+    app: darwin-plugin-biomaterials
+  ports:
+  - name: http
+    port: 8001
+    targetPort: 8001
+    protocol: TCP
+  - name: grpc
+    port: 50052
+    targetPort: 50052
+    protocol: TCP
+

@@ -1,0 +1,34 @@
+tunnel: e22d8b77-730f-48c3-9c61-f3c4b1fc7327
+credentials-file: /home/agourakis82/.cloudflared/e22d8b77-730f-48c3-9c61-f3c4b1fc7327.json
+
+# Ingress rules - mapear domínios para serviços locais
+ingress:
+  # Domínio principal - API DARWIN
+  - hostname: darwin-api.seu-dominio.com
+    service: http://localhost:8091
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 30s
+
+  # Interface Web - Dashboard
+  - hostname: darwin.seu-dominio.com
+    service: http://localhost:3000
+    originRequest:
+      noTLSVerify: true
+
+  # API Documentation (Swagger)
+  - hostname: darwin-docs.seu-dominio.com
+    service: http://localhost:8091/docs
+    originRequest:
+      noTLSVerify: true
+
+  # Grafana Monitoring (se configurado)
+  - hostname: darwin-monitor.seu-dominio.com
+    service: http://localhost:3001
+    originRequest:
+      noTLSVerify: true
+
+  # Catch-all - redireciona tudo para API
+  - service: http://localhost:8091
+    originRequest:
+      noTLSVerify: true

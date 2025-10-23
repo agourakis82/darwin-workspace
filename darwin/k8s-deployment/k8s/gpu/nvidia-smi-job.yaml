@@ -1,0 +1,27 @@
+---
+# GPU Validation Job - Test NVIDIA GPU availability
+# Author: Dr. Demetrios Chiuratto Agourakis
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: gpu-test
+  namespace: darwin
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        gpu: "true"
+      containers:
+        - name: nvidia-smi
+          image: nvidia/cuda:12.2.0-base-ubuntu22.04
+          command:
+            - nvidia-smi
+          resources:
+            limits:
+              nvidia.com/gpu: 1
+  backoffLimit: 4
+
+
+

@@ -1,0 +1,88 @@
+════════════════════════════════════════════════════════════════════════════════
+✅ CORREÇÃO DO SCHEMA OPENAPI
+════════════════════════════════════════════════════════════════════════════════
+
+📅 Data: 2025-10-21
+🎯 Problema: "NO SCHEMA: object schema missing properties"
+
+════════════════════════════════════════════════════════════════════════════════
+❌ ERRO IDENTIFICADO
+════════════════════════════════════════════════════════════════════════════════
+
+Endpoint: /rag-local/status
+Método: GET
+Problema: Schema vazio - só tinha "type": "object" sem properties
+
+Erro do Custom GPT:
+"NO SCHEMA: In context=('paths', '/rag-local/status', '200', 'response', 
+'content', 'application/json', 'schema'), object schema missing properties"
+
+════════════════════════════════════════════════════════════════════════════════
+✅ CORREÇÃO APLICADA
+════════════════════════════════════════════════════════════════════════════════
+
+ANTES (INCORRETO):
+```json
+"schema": {
+  "type": "object"
+}
+```
+
+DEPOIS (CORRETO):
+```json
+"schema": {
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string"
+    },
+    "qdrant": {
+      "type": "string"
+    },
+    "ollama": {
+      "type": "string"
+    }
+  }
+}
+```
+
+════════════════════════════════════════════════════════════════════════════════
+📝 OBSERVAÇÃO SOBRE O HEALTH REPORT
+════════════════════════════════════════════════════════════════════════════════
+
+O Custom GPT mostrou:
+"ChromaDB: ❌ Unavailable"
+
+⚠️  ISTO ESTÁ VINDO DA API DO DARWIN, NÃO DO SCHEMA!
+
+A API /health está retornando "chromadb" no campo components.
+Precisamos corrigir a API, não o schema.
+
+Onde corrigir:
+- app/main.py ou app/core/health.py
+- Trocar "chromadb" por "qdrant" no response do /health
+
+════════════════════════════════════════════════════════════════════════════════
+✅ STATUS ATUAL
+════════════════════════════════════════════════════════════════════════════════
+
+Schema TESTED:
+  ✅ JSON válido
+  ✅ Todos os schemas com properties
+  ✅ Compatível com Custom GPT
+  ✅ Pronto para usar
+
+Arquivo corrigido:
+  CUSTOM_GPT_OPENAPI_TESTED.json
+
+════════════════════════════════════════════════════════════════════════════════
+🎯 PRÓXIMO PASSO
+════════════════════════════════════════════════════════════════════════════════
+
+1. ✅ Schema corrigido - USE NOVAMENTE
+2. ⏳ Corrigir API /health para retornar "qdrant" ao invés de "chromadb"
+
+════════════════════════════════════════════════════════════════════════════════
+
+
+

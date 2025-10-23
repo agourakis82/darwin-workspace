@@ -1,0 +1,139 @@
+# DARWIN Release Workflow
+# Triggered on version tags (e.g., core-v2.0.0, pbpk-v1.5.0)
+
+name: Release
+
+on:
+  push:
+    tags:
+      - '*-v*.*.*'
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  validate-tag:
+    runs-on: ubuntu-latest
+    outputs:
+      component: ${{ steps.parse.outputs.component }}
+      version: ${{ steps.parse.outputs.version }}
+    steps:
+      - name: Parse tag
+        id: parse
+        run: |
+          TAG=${GITHUB_REF#refs/tags/}
+          COMPONENT=$(echo $TAG | cut -d'-' -f1)
+          VERSION=$(echo $TAG | cut -d'-' -f2-)
+          echo "component=$COMPONENT" >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "📦 Component: $COMPONENT"
+          echo "🏷️  Version: $VERSION"
+
+  build-core:
+    needs: validate-tag
+    if: needs.validate-tag.outputs.component == 'core'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Darwin Core
+        uses: docker/build-push-action@v5
+        with:
+          context: ./darwin/backend
+          file: ./darwin/backend/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}/darwin-core:${{ needs.validate-tag.outputs.version }}
+            ghcr.io/${{ github.repository }}/darwin-core:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  build-pbpk:
+    needs: validate-tag
+    if: needs.validate-tag.outputs.component == 'pbpk'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Darwin PBPK
+        uses: docker/build-push-action@v5
+        with:
+          context: ./darwin/backend/kec_unified_api
+          file: ./darwin/backend/kec_unified_api/Dockerfile.pbpk
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository }}/darwin-pbpk:${{ needs.validate-tag.outputs.version }}
+            ghcr.io/${{ github.repository }}/darwin-pbpk:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  create-release:
+    needs: [validate-tag, build-core, build-pbpk]
+    if: always() && (needs.build-core.result == 'success' || needs.build-pbpk.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate changelog
+        id: changelog
+        run: |
+          TAG=${GITHUB_REF#refs/tags/}
+          PREV_TAG=$(git describe --tags --abbrev=0 $TAG^ 2>/dev/null || echo "")
+          
+          if [ -z "$PREV_TAG" ]; then
+            CHANGES=$(git log --pretty=format:"- %s" $TAG)
+          else
+            CHANGES=$(git log --pretty=format:"- %s" $PREV_TAG..$TAG)
+          fi
+          
+          echo "changes<<EOF" >> $GITHUB_OUTPUT
+          echo "$CHANGES" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          name: ${{ needs.validate-tag.outputs.component }} ${{ needs.validate-tag.outputs.version }}
+          body: |
+            ## ${{ needs.validate-tag.outputs.component }} ${{ needs.validate-tag.outputs.version }}
+            
+            ### Changes
+            ${{ steps.changelog.outputs.changes }}
+            
+            ### Docker Images
+            ```bash
+            docker pull ghcr.io/${{ github.repository }}/darwin-${{ needs.validate-tag.outputs.component }}:${{ needs.validate-tag.outputs.version }}
+            ```
+            
+            ---
+            **Author:** Dr. Demetrios Chiuratto Agourakis
+          draft: false
+          prerelease: ${{ contains(needs.validate-tag.outputs.version, 'alpha') || contains(needs.validate-tag.outputs.version, 'beta') }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+
+

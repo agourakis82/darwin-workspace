@@ -1,0 +1,16 @@
+$PROBLEM DARWIN PBPK - 62 Drugs Validation
+$DATA validation_drugs_62.csv IGNORE=@
+$INPUT ID TIME AMT DV CMT EVID MDV
+$SUBROUTINE ADVAN2 TRANS2
+
+$PK
+CL = THETA(1) * EXP(ETA(1))
+V  = THETA(2) * EXP(ETA(2))
+KA = THETA(3) * EXP(ETA(3))
+F1 = THETA(4)
+S2 = V
+
+$ERROR
+IPRED = F
+Y = IPRED * (1 + EPS(1))
+

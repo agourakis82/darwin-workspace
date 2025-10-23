@@ -1,0 +1,58 @@
+{
+  "// Darwin MCP Server Configuration for VS Code": "",
+  "// Add this to your VS Code settings.json or workspace settings": "",
+  "// File location: .vscode/settings.json or ~/.config/Code/User/settings.json": "",
+
+  "mcp.servers": {
+    "darwin-local": {
+      "command": "node",
+      "args": [
+        "/home/agourakis82/workspace/kec-biomaterials-scaffolds/mcp-darwin-server/dist/index.js"
+      ],
+      "env": {
+        "DARWIN_API_BASE": "http://localhost:8091",
+        "OLLAMA_API_BASE": "http://localhost:11434"
+      }
+    },
+    "darwin-http": {
+      "url": "http://localhost:3335",
+      "transport": "http"
+    },
+    "darwin-public": {
+      "url": "https://mcp-alt.agourakis.med.br",
+      "transport": "https"
+    }
+  },
+
+  "// Example: Using MCP tools in VS Code tasks": "",
+  "tasks.version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Darwin: Health Check",
+      "type": "shell",
+      "command": "curl -s http://localhost:3335/execute/darwin_health_check | jq",
+      "problemMatcher": []
+    },
+    {
+      "label": "Darwin: Search Memory",
+      "type": "shell",
+      "command": "curl -s -X POST http://localhost:3335/execute/darwin_search_memory -H 'Content-Type: application/json' -d '{\"query\": \"${input:searchQuery}\", \"top_k\": 5}' | jq",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "searchQuery",
+      "type": "promptString",
+      "description": "Enter search query for Darwin memory"
+    }
+  ],
+
+  "// Recommended VS Code extensions for MCP": "",
+  "recommendations": [
+    "continue.continue",
+    "github.copilot",
+    "ms-python.python",
+    "redhat.vscode-yaml"
+  ]
+}

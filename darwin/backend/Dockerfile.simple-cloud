@@ -1,0 +1,14 @@
+# Super simple Dockerfile for Cloud Run testing
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install minimal deps
+RUN pip install --no-cache-dir fastapi==0.115.0 uvicorn[standard]==0.30.0
+
+# Copy only the simple starter
+COPY start_cloud_simple.py ./start_server.py
+
+EXPOSE 8091
+
+CMD ["python", "start_server.py"]

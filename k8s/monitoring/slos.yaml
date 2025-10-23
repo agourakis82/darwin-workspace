@@ -1,0 +1,144 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: darwin-slos
+  namespace: darwin
+data:
+  slos.yaml: |
+    # DARWIN 2.0 Service Level Objectives
+    
+    # SLO 1: KEC Analysis Latency
+    kec_analysis_latency:
+      description: "KECService.Analyze p95 latency for standard dataset"
+      target: "< 3 seconds"
+      measurement: "histogram_quantile(0.95, rate(kec_analyze_duration_seconds_bucket[5m]))"
+      alert_threshold: "> 5 seconds"
+      error_budget: "5% violations per week"
+    
+    # SLO 2: Overall Error Rate
+    error_rate:
+      description: "Overall error rate across all services"
+      target: "< 1%"
+      measurement: "sum(rate(http_requests_total{status=~'5..'}[5m])) / sum(rate(http_requests_total[5m]))"
+      alert_threshold: "> 5%"
+      error_budget: "99% uptime"
+    
+    # SLO 3: Self-Healing Success
+    self_healing_success:
+      description: "Agentic orchestrator self-heal success rate"
+      target: "> 95%"
+      measurement: "sum(rate(agentic_heal_success_total[5m])) / sum(rate(agentic_heal_attempts_total[5m]))"
+      alert_threshold: "< 80%"
+      error_budget: "20 failures per week"
+    
+    # SLO 4: Pulsar Lag
+    pulsar_lag:
+      description: "Maximum message lag in critical topics"
+      target: "< 500 messages"
+      measurement: "max(pulsar_subscription_back_log{topic=~'continuous-learning.*'})"
+      alert_threshold: "> 1000 messages"
+      error_budget: "N/A (real-time system)"
+    
+    # SLO 5: KEC Reproducibility (Científico)
+    kec_reproducibility:
+      description: "Variação entre reexecuções do KEC no mesmo dataset"
+      target: "< 5%"
+      measurement: "stddev(kec_H_spectral{dataset_id='ref_001'}) / avg(kec_H_spectral{dataset_id='ref_001'})"
+      alert_threshold: "> 10%"
+      error_budget: "< 5% variation per Adendo"
+    
+    # SLO 6: RAG Hit Rate
+    rag_hit_rate:
+      description: "Semantic memory search relevance"
+      target: "> 80% relevance"
+      measurement: "sum(rate(rag_search_relevant_total[5m])) / sum(rate(rag_search_total[5m]))"
+      alert_threshold: "< 60%"
+      error_budget: "40% irrelevant results per week"
+
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: darwin-slo-alerts
+  namespace: darwin
+spec:
+  groups:
+  - name: darwin_slos
+    interval: 30s
+    rules:
+    
+    # Alert: KEC Latency SLO Breach
+    - alert: KECLatencyHigh
+      expr: histogram_quantile(0.95, rate(kec_analyze_duration_seconds_bucket[5m])) > 5
+      for: 5m
+      labels:
+        severity: warning
+        slo: kec_analysis_latency
+      annotations:
+        summary: "KEC analysis p95 latency > 5s"
+        description: "KECService.Analyze is taking {{ $value }}s (p95), breaching SLO of 3s"
+    
+    # Alert: Error Rate SLO Breach
+    - alert: ErrorRateHigh
+      expr: |
+        sum(rate(http_requests_total{status=~"5.."}[5m])) 
+        / sum(rate(http_requests_total[5m])) > 0.05
+      for: 10m
+      labels:
+        severity: critical
+        slo: error_rate
+      annotations:
+        summary: "Error rate > 5%"
+        description: "System error rate is {{ $value | humanizePercentage }}, breaching 1% SLO"
+    
+    # Alert: Self-Healing Failing
+    - alert: SelfHealingDegraded
+      expr: |
+        sum(rate(agentic_heal_success_total[5m])) 
+        / sum(rate(agentic_heal_attempts_total[5m])) < 0.80
+      for: 15m
+      labels:
+        severity: warning
+        slo: self_healing_success
+      annotations:
+        summary: "Self-healing success < 80%"
+        description: "Agentic orchestrator healing success is {{ $value | humanizePercentage }}, below 95% SLO"
+    
+    # Alert: Pulsar Lag Critical
+    - alert: PulsarLagCritical
+      expr: max(pulsar_subscription_back_log{topic=~"continuous-learning.*"}) > 1000
+      for: 5m
+      labels:
+        severity: critical
+        slo: pulsar_lag
+      annotations:
+        summary: "Pulsar lag > 1000 messages"
+        description: "Topic {{ $labels.topic }} has {{ $value }} messages backlog, breaching 500 msg SLO"
+    
+    # Alert: KEC Reproducibility Breach (CIENTÍFICO)
+    - alert: KECReproducibilityFailed
+      expr: |
+        stddev(kec_H_spectral{dataset_id="ref_001"}) 
+        / avg(kec_H_spectral{dataset_id="ref_001"}) > 0.10
+      for: 1m
+      labels:
+        severity: critical
+        slo: kec_reproducibility
+        scientific: "true"
+      annotations:
+        summary: "KEC variation > 10%"
+        description: "KEC H_spectral variation is {{ $value | humanizePercentage }}, breaching 5% scientific requirement"
+    
+    # Alert: RAG Quality Degraded
+    - alert: RAGQualityLow
+      expr: |
+        sum(rate(rag_search_relevant_total[5m])) 
+        / sum(rate(rag_search_total[5m])) < 0.60
+      for: 30m
+      labels:
+        severity: warning
+        slo: rag_hit_rate
+      annotations:
+        summary: "RAG relevance < 60%"
+        description: "Semantic search relevance is {{ $value | humanizePercentage }}, below 80% SLO"
+

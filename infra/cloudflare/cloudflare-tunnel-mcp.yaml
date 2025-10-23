@@ -1,0 +1,15 @@
+tunnel: ec452d34-4b1b-4e39-8032-cf2e225fb87d
+credentials-file: /home/agourakis82/.cloudflared/ec452d34-4b1b-4e39-8032-cf2e225fb87d.json
+
+ingress:
+  # DARWIN Remote MCP Server for ChatGPT Connectors (via LoadBalancer IP)
+  - hostname: mcp.agourakis.med.br
+    service: http://192.168.3.207:8093
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 30s
+      
+  # Catch-all (required)
+  - service: http_status:404
+
+loglevel: info

@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package darwin.kec.v1;
+
+// Resultados KEC científicos (aderente ao Adendo 2.0)
+// Mantém fidelidade às métricas H/κ/σ/ϕ + d_perc do projeto aprovado
+message KECResults {
+  // Entropia espectral (von Neumann)
+  double H_spectral = 1;
+  
+  // Curvatura de Forman
+  double k_forman_mean = 2;
+  double k_forman_p05 = 3;
+  double k_forman_p95 = 4;
+  
+  // Curvatura de Ollivier-Ricci (aproximada)
+  double k_ollivier_mean = 5;
+  double k_ollivier_p05 = 6;
+  double k_ollivier_p95 = 7;
+  
+  // Coerência (Small-Worldness)
+  double sigma = 8;  // Humphries & Gurney small-worldness
+  double phi = 9;    // Small-World Propensity (SWP)
+  
+  // Percolação
+  double d_perc_um = 10;  // Diâmetro de percolação (micrometros)
+  
+  // Opcional (gated pelo Adendo, feature flag)
+  optional double sigma_Q = 11;  // Coerência quântica
+  
+  // Metadata (versionamento e auditoria)
+  string algorithm_version = 20;
+  int32 processing_time_ms = 21;
+  map<string, string> metrics = 22;
+}
+
+// Request para análise de scaffold
+message ScaffoldAnalysisRequest {
+  string dataset_id = 1;  // ID do dataset MicroCT
+  bool include_ollivier_ricci = 2;  // Computacionalmente caro, opcional
+  bool include_quantum_coherence = 3;  // Coerência quântica, opcional/gated
+  map<string, string> options = 4;  // Opções adicionais
+}
+
+// Response da análise
+message ScaffoldAnalysisResponse {
+  bool success = 1;
+  KECResults kec = 2;
+  string error_message = 3;
+}
+
+// Service para análise KEC
+service KECService {
+  rpc Analyze(ScaffoldAnalysisRequest) returns (ScaffoldAnalysisResponse);
+  rpc StreamData(stream DataChunk) returns (stream DataChunk);
+}
+
+// Data chunk para streaming
+message DataChunk {
+  bytes data = 1;
+  int64 sequence = 2;
+  bool is_last = 3;
+  map<string, string> metadata = 4;
+}
+

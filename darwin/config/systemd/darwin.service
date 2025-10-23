@@ -1,0 +1,30 @@
+[Unit]
+Description=DARWIN Meta-Research Brain
+After=network.target docker.service
+Requires=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=forking
+User=agourakis82
+Group=agourakis82
+WorkingDirectory=/home/agourakis82/workspace/kec-biomaterials-scaffolds/darwin
+Environment="PATH=/home/agourakis82/miniforge/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONPATH=/home/agourakis82/workspace/kec-biomaterials-scaffolds/darwin/backend/kec_unified_api"
+
+# Start script
+ExecStart=/home/agourakis82/workspace/kec-biomaterials-scaffolds/darwin/start-production.sh
+
+# Stop script
+ExecStop=/usr/bin/pkill -f "uvicorn app.main"
+
+# Restart policy
+Restart=on-failure
+RestartSec=10
+
+# Logs
+StandardOutput=append:/home/agourakis82/darwin-production/logs/systemd.log
+StandardError=append:/home/agourakis82/darwin-production/logs/systemd-error.log
+
+[Install]
+WantedBy=multi-user.target

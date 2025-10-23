@@ -1,0 +1,269 @@
+openapi: 3.1.0
+info:
+  title: DARWIN Memory API
+  description: |
+    Unified conversation memory system for DARWIN Meta-Research Brain.
+    Search, save, and retrieve conversations across all AI platforms.
+  version: 1.0.0
+
+servers:
+  - url: https://darwin-backend-862291807500.us-central1.run.app/api/v1
+
+paths:
+  /mcp/search-gcs:
+    get:
+      operationId: searchDarwinMemory
+      summary: Search conversations in DARWIN memory
+      description: |
+        Search through all saved conversations using keyword matching.
+        Returns most relevant conversations with scores.
+      parameters:
+        - name: query
+          in: query
+          required: true
+          description: Search query (keywords)
+          schema:
+            type: string
+            example: "memoria unificada"
+        - name: top_k
+          in: query
+          required: false
+          description: Number of results to return
+          schema:
+            type: integer
+            default: 5
+            minimum: 1
+            maximum: 50
+        - name: domain
+          in: query
+          required: false
+          description: Filter by knowledge domain
+          schema:
+            type: string
+            enum:
+              - biomaterials
+              - neuroscience
+              - code_generation
+              - research
+              - philosophy
+              - quantum
+              - general
+        - name: platform
+          in: query
+          required: false
+          description: Filter by AI platform
+          schema:
+            type: string
+            enum:
+              - chatgpt
+              - claude
+              - claude-code
+              - gemini
+              - copilot
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        title:
+                          type: string
+                        content:
+                          type: string
+                        platform:
+                          type: string
+                        domain:
+                          type: string
+                        tags:
+                          type: array
+                          items:
+                            type: string
+                        score:
+                          type: number
+                        created_at:
+                          type: string
+                  query:
+                    type: string
+                  total_results:
+                    type: integer
+
+  /mcp/save-gcs:
+    post:
+      operationId: saveToDarwinMemory
+      summary: Save conversation to DARWIN memory
+      description: |
+        Save the current conversation to unified memory.
+        Searchable across all platforms (Claude Code, Claude Desktop, ChatGPT).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - content
+              properties:
+                title:
+                  type: string
+                  description: Conversation title
+                  example: "Implementation of Unified Memory"
+                content:
+                  type: string
+                  description: Full conversation content
+                  example: "We implemented a cross-platform memory system..."
+                domain:
+                  type: string
+                  description: Knowledge domain
+                  default: "general"
+                  enum:
+                    - biomaterials
+                    - neuroscience
+                    - code_generation
+                    - research
+                    - philosophy
+                    - quantum
+                    - general
+                platform:
+                  type: string
+                  description: AI platform
+                  default: "chatgpt"
+                  enum:
+                    - chatgpt
+                    - claude
+                    - claude-code
+                    - gemini
+                    - copilot
+                tags:
+                  type: array
+                  description: Tags for categorization
+                  items:
+                    type: string
+                  example: ["memory", "implementation", "cross-platform"]
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Conversation saved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "success"
+                  conversation_id:
+                    type: string
+                  message:
+                    type: string
+                  saved_at:
+                    type: string
+                  storage:
+                    type: string
+                    example: "gcs-fallback"
+
+  /mcp/conversations-gcs:
+    get:
+      operationId: listDarwinConversations
+      summary: List recent DARWIN conversations
+      description: |
+        List recent conversations from memory.
+        Can filter by domain and platform.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          description: Number of conversations to return
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+            maximum: 100
+        - name: domain
+          in: query
+          required: false
+          description: Filter by knowledge domain
+          schema:
+            type: string
+        - name: platform
+          in: query
+          required: false
+          description: Filter by AI platform
+          schema:
+            type: string
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        title:
+                          type: string
+                        platform:
+                          type: string
+                        domain:
+                          type: string
+                        tags:
+                          type: array
+                          items:
+                            type: string
+                        created_at:
+                          type: string
+                  total:
+                    type: integer
+
+  /mcp/health:
+    get:
+      operationId: darwinHealthCheck
+      summary: Check DARWIN memory status
+      description: Health check endpoint (no authentication required)
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "healthy"
+                  service:
+                    type: string
+                  version:
+                    type: string
+                  timestamp:
+                    type: string
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Use the DARWIN API token as Bearer token.
+        Token: darwin_MCP_2025_PERMANENT_TOKEN_FOR_CLAUDE

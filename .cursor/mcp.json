@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "darwin": {
+      "command": "python3",
+      "args": [
+        "/home/agourakis82/workspace/kec-biomaterials-scaffolds/darwin/mcp/darwin_mcp_server.py"
+      ],
+      "env": {
+        "DARWIN_BACKEND_URL": "http://localhost:8090",
+        "DARWIN_TOKEN": "darwin_MCP_2025_PERMANENT_TOKEN_FOR_CLAUDE"
+      }
+    }
+  }
+}
+
+
+

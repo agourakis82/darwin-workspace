@@ -1,0 +1,45 @@
+{
+  "// Darwin MCP Integration for Continue (VS Code AI Assistant)": "",
+  "// File location: ~/.continue/config.json": "",
+
+  "models": [
+    {
+      "title": "Darwin Llama 3.2",
+      "provider": "openai",
+      "model": "llama3.2:3b",
+      "apiBase": "http://localhost:11434/v1",
+      "apiKey": "dummy"
+    }
+  ],
+
+  "contextProviders": [
+    {
+      "name": "darwin-memory",
+      "params": {
+        "apiUrl": "http://localhost:3335/execute/darwin_search_memory",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json"
+        }
+      }
+    }
+  ],
+
+  "slashCommands": [
+    {
+      "name": "darwin-search",
+      "description": "Search Darwin knowledge base",
+      "run": "curl -s -X POST http://localhost:3335/execute/darwin_search_memory -H 'Content-Type: application/json' -d '{\"query\": \"$INPUT\", \"top_k\": 5}'"
+    },
+    {
+      "name": "darwin-save",
+      "description": "Save current context to Darwin memory",
+      "run": "curl -s -X POST http://localhost:3335/execute/darwin_save_memory -H 'Content-Type: application/json' -d '{\"content\": \"$INPUT\", \"platform\": \"vscode\", \"domain\": \"code\"}'"
+    },
+    {
+      "name": "darwin-biomaterials",
+      "description": "Ask Darwin about biomaterials",
+      "run": "curl -s -X POST http://localhost:3335/execute/darwin_research_biomaterials -H 'Content-Type: application/json' -d '{\"query\": \"$INPUT\"}'"
+    }
+  ]
+}

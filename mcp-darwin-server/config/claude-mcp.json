@@ -1,0 +1,15 @@
+{
+  "servers": [
+    {
+      "name": "darwin",
+      "command": "node",
+      "args": [
+        "/home/agourakis82/workspace/kec-biomaterials-scaffolds/mcp-darwin-server/dist/index.js"
+      ],
+      "env": {
+        "DARWIN_API_BASE": "http://localhost:8091",
+        "OLLAMA_API_BASE": "http://localhost:11434"
+      }
+    }
+  ]
+}

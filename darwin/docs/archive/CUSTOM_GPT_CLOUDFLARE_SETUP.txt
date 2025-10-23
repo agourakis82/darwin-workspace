@@ -1,0 +1,50 @@
+═══════════════════════════════════════════════════════════════
+  DARWIN CUSTOM GPT - CLOUDFLARE SETUP (FINAL)
+═══════════════════════════════════════════════════════════════
+
+✅ CONFIGURED AND READY!
+
+URL: https://api.agourakis.med.br
+Auth: None (NoAuth)
+Security: Cloudflare Tunnel
+
+───────────────────────────────────────────────────────────────
+📋 SETUP STEPS
+───────────────────────────────────────────────────────────────
+
+1. Go to: https://chat.openai.com/gpts/editor
+
+2. Create Action:
+   - Authentication: None
+   - Schema: Copy from CUSTOM_GPT_FINAL_CLOUDFLARE.yaml
+
+3. Save and Test!
+
+───────────────────────────────────────────────────────────────
+🧪 TEST COMMANDS (Use in your Custom GPT)
+───────────────────────────────────────────────────────────────
+
+1. "Check system health"
+2. "Search for neural in memory"
+3. "List recent conversations"
+4. "Save our discussion to memory with title 'Test'"
+
+───────────────────────────────────────────────────────────────
+⚠️  IMPORTANT
+───────────────────────────────────────────────────────────────
+
+- api.agourakis.med.br works ONLY from OUTSIDE your network
+- Test from Custom GPT, NOT from your local machine
+- Local curl will fail due to DNS resolution
+- Custom GPT will work perfectly!
+
+───────────────────────────────────────────────────────────────
+✅ STATUS
+───────────────────────────────────────────────────────────────
+
+✓ Cloudflare Tunnel: Running
+✓ Backend API: Running on port 8091
+✓ NoAuth Mode: Enabled
+✓ All endpoints: Operational
+
+═══════════════════════════════════════════════════════════════

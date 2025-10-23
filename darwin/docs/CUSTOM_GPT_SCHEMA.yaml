@@ -1,0 +1,661 @@
+openapi: 3.1.0
+info:
+  title: DARWIN Research Assistant API
+  description: |
+    Advanced AI research platform with semantic memory, scientific analysis,
+    specialized local AI models, and knowledge discovery across multiple domains.
+
+    Features:
+    - 🧠 Semantic memory for conversations
+    - 🤖 7 specialized AI models (biomaterials, medical, pharmacology, quantum, philosophy, mathematics, code)
+    - 🎯 Intelligent auto-routing
+  version: 2.0.0
+  contact:
+    name: DARWIN Team
+    url: https://api.agourakis.med.br
+
+servers:
+  - url: https://api.agourakis.med.br
+    description: DARWIN Production API via Cloudflare Tunnel
+
+paths:
+  /health:
+    get:
+      operationId: checkHealth
+      summary: Check DARWIN system health
+      description: Verify all DARWIN components are operational
+      responses:
+        '200':
+          description: System status and component health
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: healthy
+                  service:
+                    type: string
+                    example: Darwin Meta-Research Brain
+                  version:
+                    type: string
+                  mode:
+                    type: string
+                  timestamp:
+                    type: string
+                  components:
+                    type: object
+
+  # ==================== SEMANTIC MEMORY ENDPOINTS ====================
+
+  /api/v1/mcp/search:
+    get:
+      operationId: searchMemory
+      summary: Search semantic memory
+      description: |
+        Search past conversations across all AI platforms using semantic
+        similarity. Returns relevant conversations ranked by similarity score.
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Search query to find relevant conversations
+          example: neural scaffolds porosity optimization
+        - name: top_k
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+            maximum: 100
+          description: Number of results to return
+        - name: domain
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - biomaterials
+              - neuroscience
+              - quantum
+              - psychiatry
+              - philosophy
+              - complex_systems
+              - medicine
+              - pharmacology
+              - psychopharmacology
+              - general
+          description: Filter results by scientific domain
+      responses:
+        '200':
+          description: Search results from semantic memory
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  query:
+                    type: string
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        title:
+                          type: string
+                        content:
+                          type: string
+                        score:
+                          type: number
+                          description: Similarity score (0-1)
+                        platform:
+                          type: string
+                          example: claude-code
+                        domain:
+                          type: string
+                        created_at:
+                          type: string
+                        tags:
+                          type: array
+                          items:
+                            type: string
+                  total_count:
+                    type: integer
+                  timestamp:
+                    type: string
+
+  /api/v1/mcp/save:
+    post:
+      operationId: saveMemory
+      summary: Save conversation to memory
+      description: |
+        Store current conversation for future retrieval and semantic search.
+        Conversations are embedded and stored in vector database for
+        similarity search.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - content
+              properties:
+                title:
+                  type: string
+                  description: Brief title describing the conversation
+                  example: Neural Scaffolds Porosity Discussion
+                content:
+                  type: string
+                  description: Full conversation content or summary
+                  example: |
+                    Discussion on optimal pore sizes for neural tissue scaffolds.
+                    Recommended range: 85-150μm for neuron migration. Testing
+                    showed 92% cell viability with 100μm pores.
+                domain:
+                  type: string
+                  description: Scientific domain for categorization
+                  default: general
+                  enum:
+                    - biomaterials
+                    - neuroscience
+                    - quantum
+                    - psychiatry
+                    - philosophy
+                    - complex_systems
+                    - medicine
+                    - pharmacology
+                    - psychopharmacology
+                    - general
+                tags:
+                  type: array
+                  items:
+                    type: string
+                  description: Tags for easy filtering and retrieval
+                  example:
+                    - neural
+                    - scaffolds
+                    - porosity
+                    - testing
+                platform:
+                  type: string
+                  default: chatgpt
+                  description: Platform where conversation occurred
+                  example: chatgpt
+      responses:
+        '200':
+          description: Conversation saved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    description: Unique conversation ID
+                  title:
+                    type: string
+                  message:
+                    type: string
+                    example: Successfully saved conversation to semantic memory
+                  timestamp:
+                    type: string
+
+  /api/v1/mcp/conversations:
+    get:
+      operationId: listMemory
+      summary: List recent conversations
+      description: |
+        Retrieve recent conversations from semantic memory with optional
+        filtering by domain, platform, or tags.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+            minimum: 1
+            maximum: 100
+          description: Number of conversations to retrieve
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+            minimum: 0
+          description: Offset for pagination
+        - name: domain
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - biomaterials
+              - neuroscience
+              - quantum
+              - psychiatry
+              - philosophy
+              - complex_systems
+              - medicine
+              - pharmacology
+              - psychopharmacology
+              - general
+          description: Filter by domain
+        - name: platform
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by platform (claude-code, chatgpt, gemini, etc.)
+      responses:
+        '200':
+          description: List of recent conversations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        title:
+                          type: string
+                        content:
+                          type: string
+                        platform:
+                          type: string
+                        domain:
+                          type: string
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                        tags:
+                          type: array
+                          items:
+                            type: string
+                        metadata:
+                          type: object
+                  total_count:
+                    type: integer
+                  timestamp:
+                    type: string
+
+  /api/v1/mcp/conversations/{conversation_id}:
+    get:
+      operationId: getConversation
+      summary: Get specific conversation
+      description: Retrieve a specific conversation by its unique ID
+      parameters:
+        - name: conversation_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Unique ID of the conversation
+          example: sample_001
+      responses:
+        '200':
+          description: Conversation details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  title:
+                    type: string
+                  content:
+                    type: string
+                  domain:
+                    type: string
+                  tags:
+                    type: array
+                    items:
+                      type: string
+                  platform:
+                    type: string
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                  metadata:
+                    type: object
+        '404':
+          description: Conversation not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    example: Conversation not found
+
+  # ==================== SPECIALIZED AI MODELS ====================
+
+  /api/v1/ai/biomaterials:
+    post:
+      operationId: biomaterialsExpert
+      summary: Biomaterials & Scaffolds Expert
+      description: Specialized in scaffold design, KEC metrics, tissue engineering, biocompatibility, and material optimization for clinical applications.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AIRequest'
+            example:
+              query: What are optimal KEC metrics for bone scaffolds?
+              max_tokens: 500
+              temperature: 0.7
+      responses:
+        '200':
+          description: AI response from biomaterials expert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIResponse'
+
+  /api/v1/ai/medical:
+    post:
+      operationId: medicalExpert
+      summary: Medical & Clinical Expert
+      description: Specialized in clinical diagnosis, differential diagnosis, treatment planning, evidence-based medicine, and biostatistics.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AIRequest'
+            example:
+              query: Differential diagnosis for acute chest pain in 55-year-old male
+              context: Patient with hypertension, no previous cardiac history
+              max_tokens: 600
+      responses:
+        '200':
+          description: AI response from medical expert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIResponse'
+
+  /api/v1/ai/pharmacology:
+    post:
+      operationId: pharmacologyExpert
+      summary: Pharmacology & Precision Dosing Expert
+      description: Specialized in pharmacogenomics (CYP450), precision dosing, TDM, drug-drug interactions, and personalized medicine.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AIRequest'
+            example:
+              query: How does CYP2D6 poor metabolizer status affect codeine dosing?
+              max_tokens: 400
+      responses:
+        '200':
+          description: AI response from pharmacology expert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIResponse'
+
+  /api/v1/ai/quantum:
+    post:
+      operationId: quantumExpert
+      summary: Quantum Mechanics & Biology Expert
+      description: Specialized in quantum mechanics, coherence, entanglement, quantum biology, and quantum-biomaterial interactions.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AIRequest'
+            example:
+              query: Explain quantum coherence in photosynthesis
+              max_tokens: 500
+      responses:
+        '200':
+          description: AI response from quantum expert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIResponse'
+
+  /api/v1/ai/philosophy:
+    post:
+      operationId: philosophyExpert
+      summary: Philosophy & Consciousness Expert
+      description: Specialized in philosophy of mind, consciousness theories (IIT, GWT, HOT), epistemology, bioethics, and philosophical analysis.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AIRequest'
+            example:
+              query: Compare Integrated Information Theory with Global Workspace Theory
+              max_tokens: 600
+      responses:
+        '200':
+          description: AI response from philosophy expert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIResponse'
+
+  /api/v1/ai/mathematics:
+    post:
+      operationId: mathematicsExpert
+      summary: Mathematics & Analysis Expert
+      description: Specialized in mathematical proofs, spectral theory, graph theory, KEC metrics foundations, topology, and numerical methods.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AIRequest'
+            example:
+              query: Prove the spectral theorem for compact self-adjoint operators
+              max_tokens: 700
+      responses:
+        '200':
+          description: AI response from mathematics expert
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIResponse'
+
+  /api/v1/ai/code:
+    post:
+      operationId: codeGeneration
+      summary: Code Generation Expert
+      description: Specialized in Python code generation, scientific computing, algorithm implementation, and data analysis with clean documentation.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CodeRequest'
+            example:
+              task: Calculate spectral entropy from signal
+              language: python
+              temperature: 0.3
+      responses:
+        '200':
+          description: Generated code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIResponse'
+
+  /api/v1/ai/auto:
+    post:
+      operationId: autoSelectModel
+      summary: Auto-Select Best AI Model
+      description: |
+        Intelligent model selection based on query keywords. Routes to the most appropriate specialized model (biomaterials, medical, pharmacology, quantum, philosophy, or mathematics).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AIRequest'
+            example:
+              query: What are the best scaffolds for neural tissue engineering?
+              max_tokens: 500
+      responses:
+        '200':
+          description: AI response from auto-selected model
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AIResponse'
+
+  /api/v1/ai/models:
+    get:
+      operationId: listModels
+      summary: List Available AI Models
+      description: Get information about all available DARWIN specialized models including name, type, specialization, size, and availability.
+      responses:
+        '200':
+          description: List of available AI models
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  total_models:
+                    type: integer
+                    description: Total number of models available
+                    example: 8
+                  base_models:
+                    type: integer
+                    description: Number of base models
+                    example: 2
+                  specialized_models:
+                    type: integer
+                    description: Number of DARWIN specialized models
+                    example: 6
+                  models:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                          example: darwin-biomaterials-local
+                        type:
+                          type: string
+                          example: specialized
+                        specialization:
+                          type: string
+                          example: Biomaterials & Tissue Engineering
+                        size_gb:
+                          type: number
+                          example: 4.5
+                        available:
+                          type: boolean
+                          example: true
+
+components:
+  schemas:
+    AIRequest:
+      type: object
+      required:
+        - query
+      properties:
+        query:
+          type: string
+          description: Question or prompt for the AI model
+          example: What are optimal scaffold designs?
+        context:
+          type: string
+          description: Additional context or background information
+          example: Working with bone tissue scaffolds for clinical applications
+        temperature:
+          type: number
+          minimum: 0.0
+          maximum: 2.0
+          default: 0.7
+          description: Sampling temperature (higher = more creative)
+        max_tokens:
+          type: integer
+          minimum: 10
+          maximum: 4096
+          default: 512
+          description: Maximum tokens to generate
+
+    CodeRequest:
+      type: object
+      required:
+        - task
+      properties:
+        task:
+          type: string
+          description: Description of the coding task
+          example: Calculate spectral entropy from time series data
+        language:
+          type: string
+          default: python
+          description: Programming language for code generation
+          example: python
+        temperature:
+          type: number
+          minimum: 0.0
+          maximum: 1.0
+          default: 0.3
+          description: Sampling temperature (lower for code precision)
+
+    AIResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          description: Whether the request was successful
+          example: true
+        model_used:
+          type: string
+          description: Name of the AI model that generated the response
+          example: darwin-biomaterials-local
+        content:
+          type: string
+          description: The generated response content
+        tokens_generated:
+          type: integer
+          description: Number of tokens generated
+          example: 347
+        response_time_ms:
+          type: number
+          description: Response generation time in milliseconds
+          example: 1234.56
+        timestamp:
+          type: string
+          format: date-time
+          description: Timestamp of the response
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string

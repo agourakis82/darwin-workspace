@@ -1,0 +1,30 @@
+{
+  "name": "DARWIN MCP Server",
+  "description": "Connect to DARWIN's semantic memory and research tools via MCP protocol",
+  "oauth": {
+    "client_id": "mcp-chatgpt-client",
+    "authorization_url": "https://mcp.agourakis.med.br/oauth/authorize",
+    "token_url": "https://mcp.agourakis.med.br/oauth/token",
+    "scope": "read write mcp:search mcp:fetch"
+  },
+  "endpoints": {
+    "discovery": "https://mcp.agourakis.med.br/.well-known/oauth-authorization-server",
+    "search": "https://mcp.agourakis.med.br/mcp/search",
+    "fetch": "https://mcp.agourakis.med.br/mcp/fetch",
+    "tools": "https://mcp.agourakis.med.br/tools",
+    "health": "https://mcp.agourakis.med.br/health"
+  },
+  "features": {
+    "semantic_search": true,
+    "document_fetch": true,
+    "memory_integration": true,
+    "cross_domain_research": true
+  },
+  "metadata": {
+    "version": "1.0.0",
+    "protocol": "MCP",
+    "authentication": "OAuth 2.0",
+    "base_url": "https://mcp.agourakis.med.br"
+  }
+}
+

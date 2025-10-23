@@ -1,0 +1,69 @@
+# Cloudflare Tunnel named "darwin" (no secrets here)
+# After running:
+#   cloudflared login
+#   cloudflared tunnel create darwin
+# Place darwin.json into ./.cloudflared and ensure compose mounts it at /etc/cloudflared
+
+tunnel: 2ad3548b-2028-474f-88b6-5a5b0bb78e9f
+credentials-file: /etc/cloudflared/darwin.json
+
+ingress:
+- hostname: api-local.agourakis.med.br
+  service: http://api:8080
+  originRequest:
+    noTLSVerify: true
+    connectTimeout: 10s
+    tlsTimeout: 10s
+- hostname: darwin-local.agourakis.med.br
+  service: http://web:3000
+  originRequest:
+    noTLSVerify: true
+    connectTimeout: 10s
+    tlsTimeout: 10s
+- hostname: agents-local.agourakis.med.br
+  service: http://api:8080
+  originRequest:
+    noTLSVerify: true
+    connectTimeout: 10s
+    tlsTimeout: 10s
+- hostname: jax-health.agourakis.med.br
+  service: http://api:8080/research-team/health/jax
+  originRequest:
+    noTLSVerify: true
+    connectTimeout: 10s
+    tlsTimeout: 10s
+- hostname: autogen-health.agourakis.med.br
+  service: http://api:8080/research-team/health/autogen
+  originRequest:
+    noTLSVerify: true
+    connectTimeout: 10s
+    tlsTimeout: 10s
+- hostname: jax-autogen-integration.agourakis.med.br
+  service: http://api:8080/research-team/health/jax-autogen-integration
+  originRequest:
+    noTLSVerify: true
+    connectTimeout: 10s
+    tlsTimeout: 10s
+- hostname: jax-diagnostics.agourakis.med.br
+  service: http://api:8080/research-team/diagnostics/jax
+  originRequest:
+    noTLSVerify: true
+    connectTimeout: 10s
+    tlsTimeout: 10s
+- hostname: autogen-diagnostics.agourakis.med.br
+  service: http://api:8080/research-team/diagnostics/autogen
+  originRequest:
+    noTLSVerify: true
+    connectTimeout: 10s
+    tlsTimeout: 10s
+- hostname: research-team.agourakis.med.br
+  service: http://api:8080/research-team
+  originRequest:
+    noTLSVerify: true
+    connectTimeout: 10s
+    tlsTimeout: 10s
+- service: http_status:404
+
+metrics: 0.0.0.0:0
+no-autoupdate: true
+loglevel: info

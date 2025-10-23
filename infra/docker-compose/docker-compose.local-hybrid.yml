@@ -1,0 +1,178 @@
+version: "3.8"
+
+services:
+  # Local Redis - Primary cache
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - darwin_network
+
+  # Local Ollama - Local AI processing
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "${OLLAMA_PORT:-11434}:11434"
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    volumes:
+      - ollama_data:/root/.ollama
+    deploy:
+      resources:
+        limits:
+          memory: 8G
+    command: serve
+    restart: unless-stopped
+    networks:
+      - darwin_network
+
+  # ChromaDB - Local vector database
+  chroma:
+    image: chromadb/chroma:latest
+    ports:
+      - "${CHROMA_PORT:-8001}:8000"  # Changed to 8001 to avoid conflict
+    environment:
+      - ANONYMIZED_TELEMETRY=false
+      - PERSIST_DIRECTORY=/chroma/data
+    volumes:
+      - chroma_data:/chroma/data
+    restart: unless-stopped
+    networks:
+      - darwin_network
+
+  # Backend API - Main application
+  api:
+    build:
+      context: ./darwin/backend/kec_unified_api
+      dockerfile: Dockerfile
+    ports:
+      - "${HOST_BACKEND_PORT:-8090}:8080"
+    env_file:
+      - .env
+    environment:
+      # Local-first configuration
+      - ENVIRONMENT=local-hybrid
+      - LOCAL_FIRST=true
+      - PORT=8080
+
+      # Local services
+      - REDIS_URL=redis://redis:6379/0
+      - OLLAMA_URL=http://ollama:11434
+      - CHROMA_URL=http://chroma:8000
+
+      # Use local Ollama as primary, GCP as fallback
+      - MULTI_AI_DEFAULT_PROVIDER=ollama
+      - OLLAMA_MODEL=llama2
+      - ENABLE_OLLAMA_MODELS=true
+
+      # GCP services (only when needed)
+      - ENABLE_GCP_INTEGRATIONS=${ENABLE_GCP_INTEGRATIONS:-false}
+      - ENABLE_VERTEX_AI=${ENABLE_VERTEX_AI:-false}
+      - ENABLE_BIGQUERY=${ENABLE_BIGQUERY:-false}
+      - GCP_PROJECT_ID=${PROJECT_ID:-}
+
+      # Performance
+      - JAX_PLATFORM=cpu
+      - CACHE_BACKEND=redis
+      - CACHE_TTL=3600
+
+      # CORS for local development
+      - CORS_ENABLED=true
+      # CORS_ORIGINS will use default from settings.py
+
+    depends_on:
+      redis:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+      chroma:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    volumes:
+      - ./darwin/backend/kec_unified_api/config:/app/config:ro
+      - api_data:/app/data
+    restart: unless-stopped
+    networks:
+      - darwin_network
+
+  # Frontend - Web UI
+  web:
+    build:
+      context: ./darwin/frontend/ui
+      dockerfile: Dockerfile
+    ports:
+      - "${HOST_FRONTEND_PORT:-3001}:3000"  # Changed to 3001 to avoid conflict
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://localhost:8090
+      - NEXT_PUBLIC_ENVIRONMENT=local-hybrid
+    depends_on:
+      - api
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    networks:
+      - darwin_network
+
+  # Jupyter for data science work
+  jupyter:
+    image: jupyter/scipy-notebook:latest
+    ports:
+      - "${JUPYTER_PORT:-8888}:8888"
+    environment:
+      - JUPYTER_ENABLE_LAB=yes
+      - JUPYTER_TOKEN=darwin-jupyter
+    volumes:
+      - jupyter_notebooks:/home/jovyan/work
+      - ./darwin/notebooks:/home/jovyan/darwin:rw
+    restart: unless-stopped
+    networks:
+      - darwin_network
+
+  # Optional: Local PostgreSQL for structured data
+  postgres:
+    image: postgres:15-alpine
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      - POSTGRES_USER=darwin
+      - POSTGRES_PASSWORD=darwin_local
+      - POSTGRES_DB=darwin_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U darwin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - darwin_network
+
+volumes:
+  redis_data:
+  ollama_data:
+  chroma_data:
+  api_data:
+  jupyter_notebooks:
+  postgres_data:
+
+networks:
+  darwin_network:
+    driver: bridge

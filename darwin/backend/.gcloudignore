@@ -1,0 +1,57 @@
+# Gcloud ignore - minimal upload
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+venv/
+env/
+*.egg-info/
+
+# Testing
+.pytest_cache/
+tests/
+*.test
+
+# Logs and data
+*.log
+logs/
+*.db
+*.sqlite
+data/
+*.chroma
+
+# IDE
+.vscode/
+.idea/
+
+# Development
+.env
+.env.local
+
+# Git
+.git/
+.gitignore
+
+# Docker files we don't need
+Dockerfile.gpu
+Dockerfile.production
+Dockerfile.simple
+Dockerfile.test
+docker-compose*.yml
+
+# Documentation
+*.md
+SYMLINK_TEST.md
+
+# Other backend folder files
+kec_unified_api/.dockerignore
+kec_unified_api/Dockerfile
+kec_unified_api/Dockerfile.gpu
+kec_unified_api/Dockerfile.production
+kec_unified_api/Dockerfile.simple
+kec_unified_api/Dockerfile.test
+kec_unified_api/.pid
+kec_unified_api/__pycache__/
+kec_unified_api/.pytest_cache/

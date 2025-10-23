@@ -1,0 +1,113 @@
+---
+# DARWIN PBPK Plugin Deployment (GPU-enabled)
+# Author: Dr. Demetrios Chiuratto Agourakis
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: darwin-pbpk
+  namespace: darwin
+  labels:
+    app: darwin-pbpk
+    version: v1.5.0
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: darwin-pbpk
+  template:
+    metadata:
+      labels:
+        app: darwin-pbpk
+        version: v1.5.0
+    spec:
+      nodeSelector:
+        gpu: "true"  # Schedule only on GPU nodes
+      containers:
+        - name: darwin-pbpk
+          image: darwin/pbpk:1.5.0  # Update with your registry
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8001
+              name: http
+          env:
+            - name: DARWIN_CORE_URL
+              value: http://darwin-core.darwin.svc.cluster.local:8000
+            - name: CUDA_VISIBLE_DEVICES
+              value: "0"
+            - name: R_HOME
+              value: /usr/lib/R
+            - name: ENVIRONMENT
+              value: production
+            - name: LOG_LEVEL
+              value: INFO
+          volumeMounts:
+            - name: datasets
+              mountPath: /mnt/f/datasets
+              readOnly: true
+            - name: ml-models
+              mountPath: /mnt/f/ml-models
+              readOnly: true
+          resources:
+            requests:
+              memory: "4Gi"
+              cpu: "2000m"
+              nvidia.com/gpu: 1
+            limits:
+              memory: "16Gi"
+              cpu: "8000m"
+              nvidia.com/gpu: 1
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            timeoutSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8001
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+      volumes:
+        - name: datasets
+          persistentVolumeClaim:
+            claimName: darwin-datasets-pvc
+        - name: ml-models
+          persistentVolumeClaim:
+            claimName: darwin-models-pvc
+      restartPolicy: Always
+
+---
+# Persistent Volume Claims for datasets and models
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: darwin-datasets-pvc
+  namespace: darwin
+spec:
+  accessModes:
+    - ReadOnlyMany
+  resources:
+    requests:
+      storage: 500Gi
+  storageClassName: nfs-client
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: darwin-models-pvc
+  namespace: darwin
+spec:
+  accessModes:
+    - ReadOnlyMany
+  resources:
+    requests:
+      storage: 100Gi
+  storageClassName: nfs-client
+
+
+

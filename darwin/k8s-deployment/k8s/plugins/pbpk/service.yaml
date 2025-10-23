@@ -1,0 +1,23 @@
+---
+# DARWIN PBPK Plugin Service
+# Author: Dr. Demetrios Chiuratto Agourakis
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: darwin-pbpk
+  namespace: darwin
+  labels:
+    app: darwin-pbpk
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8001
+      targetPort: 8001
+      protocol: TCP
+      name: http
+  selector:
+    app: darwin-pbpk
+
+
+

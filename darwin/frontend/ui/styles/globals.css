@@ -1,0 +1,345 @@
+/**
+ * DARWIN Frontend - Tailwind v4 CSS-First Configuration
+ *
+ * Using oklch color space for vibrant, modern colors
+ * P3 color gamut support for modern displays
+ */
+
+@import "tailwindcss";
+
+/* ===== DARWIN DESIGN SYSTEM ===== */
+
+@theme {
+  /* ===== PRIMARY COLOR PALETTE (oklch) ===== */
+
+  /* Purple - Main brand color */
+  --color-darwin-primary: oklch(65% 0.25 270);
+  --color-darwin-primary-light: oklch(75% 0.20 270);
+  --color-darwin-primary-dark: oklch(55% 0.30 270);
+
+  /* Blue - Secondary */
+  --color-darwin-secondary: oklch(75% 0.15 200);
+  --color-darwin-secondary-light: oklch(85% 0.10 200);
+  --color-darwin-secondary-dark: oklch(65% 0.20 200);
+
+  /* Cyan - Accent */
+  --color-darwin-accent: oklch(70% 0.20 150);
+  --color-darwin-accent-light: oklch(80% 0.15 150);
+  --color-darwin-accent-dark: oklch(60% 0.25 150);
+
+  /* ===== SEMANTIC COLORS ===== */
+
+  --color-darwin-success: oklch(70% 0.18 145);        /* Green */
+  --color-darwin-success-light: oklch(80% 0.12 145);
+  --color-darwin-success-dark: oklch(60% 0.22 145);
+
+  --color-darwin-warning: oklch(75% 0.20 85);         /* Orange */
+  --color-darwin-warning-light: oklch(85% 0.15 85);
+  --color-darwin-warning-dark: oklch(65% 0.25 85);
+
+  --color-darwin-error: oklch(65% 0.25 25);           /* Red */
+  --color-darwin-error-light: oklch(75% 0.20 25);
+  --color-darwin-error-dark: oklch(55% 0.30 25);
+
+  --color-darwin-info: oklch(70% 0.20 250);           /* Blue */
+  --color-darwin-info-light: oklch(80% 0.15 250);
+  --color-darwin-info-dark: oklch(60% 0.25 250);
+
+  /* ===== NEUTRALS (Dark Theme First) ===== */
+
+  --color-darwin-bg: oklch(15% 0.02 270);             /* Background */
+  --color-darwin-surface: oklch(20% 0.03 270);        /* Cards/Surfaces */
+  --color-darwin-surface-elevated: oklch(25% 0.03 270);
+  --color-darwin-border: oklch(30% 0.04 270);         /* Borders */
+  --color-darwin-border-subtle: oklch(25% 0.03 270);
+  --color-darwin-text: oklch(90% 0.02 270);           /* Primary text */
+  --color-darwin-text-muted: oklch(70% 0.03 270);     /* Secondary text */
+  --color-darwin-text-subtle: oklch(50% 0.04 270);    /* Tertiary text */
+
+  /* ===== GLASS MORPHISM EFFECTS ===== */
+
+  --color-glass-bg: oklch(20% 0.02 270 / 0.05);
+  --color-glass-border: oklch(80% 0.05 270 / 0.1);
+  --glass-blur: 12px;
+
+  /* ===== GRADIENTS ===== */
+
+  --gradient-primary: linear-gradient(135deg,
+    oklch(65% 0.25 270),
+    oklch(70% 0.20 250));
+
+  --gradient-secondary: linear-gradient(135deg,
+    oklch(75% 0.15 200),
+    oklch(70% 0.20 150));
+
+  --gradient-accent: linear-gradient(135deg,
+    oklch(70% 0.20 150),
+    oklch(75% 0.18 120));
+
+  --gradient-glow: radial-gradient(circle at center,
+    oklch(65% 0.25 270 / 0.3),
+    transparent 70%);
+
+  --gradient-surface: linear-gradient(180deg,
+    oklch(20% 0.03 270),
+    oklch(18% 0.02 270));
+
+  /* ===== TYPOGRAPHY ===== */
+
+  /* Font Families */
+  --font-family-display: 'Inter Display', system-ui, -apple-system, sans-serif;
+  --font-family-body: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+
+  /* Font Sizes */
+  --font-size-xs: 0.75rem;      /* 12px */
+  --font-size-sm: 0.875rem;     /* 14px */
+  --font-size-base: 1rem;       /* 16px */
+  --font-size-lg: 1.125rem;     /* 18px */
+  --font-size-xl: 1.25rem;      /* 20px */
+  --font-size-2xl: 1.5rem;      /* 24px */
+  --font-size-3xl: 1.875rem;    /* 30px */
+  --font-size-4xl: 2.25rem;     /* 36px */
+  --font-size-5xl: 3rem;        /* 48px */
+
+  /* Font Weights */
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Line Heights */
+  --leading-tight: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.75;
+
+  /* ===== SPACING ===== */
+
+  --spacing-0: 0;
+  --spacing-1: 0.25rem;    /* 4px */
+  --spacing-2: 0.5rem;     /* 8px */
+  --spacing-3: 0.75rem;    /* 12px */
+  --spacing-4: 1rem;       /* 16px */
+  --spacing-5: 1.25rem;    /* 20px */
+  --spacing-6: 1.5rem;     /* 24px */
+  --spacing-8: 2rem;       /* 32px */
+  --spacing-10: 2.5rem;    /* 40px */
+  --spacing-12: 3rem;      /* 48px */
+  --spacing-16: 4rem;      /* 64px */
+  --spacing-20: 5rem;      /* 80px */
+  --spacing-24: 6rem;      /* 96px */
+
+  /* ===== BORDER RADIUS ===== */
+
+  --radius-sm: 0.25rem;    /* 4px */
+  --radius: 0.5rem;        /* 8px */
+  --radius-md: 0.75rem;    /* 12px */
+  --radius-lg: 1rem;       /* 16px */
+  --radius-xl: 1.5rem;     /* 24px */
+  --radius-2xl: 2rem;      /* 32px */
+  --radius-full: 9999px;   /* Circle */
+
+  /* ===== SHADOWS ===== */
+
+  --shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.05);
+  --shadow: 0 1px 3px oklch(0% 0 0 / 0.1),
+            0 1px 2px oklch(0% 0 0 / 0.06);
+  --shadow-md: 0 4px 6px oklch(0% 0 0 / 0.07),
+               0 2px 4px oklch(0% 0 0 / 0.06);
+  --shadow-lg: 0 10px 15px oklch(0% 0 0 / 0.1),
+               0 4px 6px oklch(0% 0 0 / 0.05);
+  --shadow-xl: 0 20px 25px oklch(0% 0 0 / 0.1),
+               0 10px 10px oklch(0% 0 0 / 0.04);
+  --shadow-2xl: 0 25px 50px oklch(0% 0 0 / 0.25);
+  --shadow-inner: inset 0 2px 4px oklch(0% 0 0 / 0.06);
+
+  /* Glass shadow */
+  --shadow-glass: 0 8px 32px oklch(0% 0 0 / 0.15);
+
+  /* Glow effects */
+  --shadow-glow-primary: 0 0 20px oklch(65% 0.25 270 / 0.3);
+  --shadow-glow-accent: 0 0 20px oklch(70% 0.20 150 / 0.3);
+
+  /* ===== ANIMATION DURATIONS ===== */
+
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-slow: 500ms;
+
+  /* ===== ANIMATION EASINGS ===== */
+
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  /* ===== Z-INDEX SCALE ===== */
+
+  --z-base: 0;
+  --z-dropdown: 1000;
+  --z-sticky: 1100;
+  --z-fixed: 1200;
+  --z-modal-backdrop: 1300;
+  --z-modal: 1400;
+  --z-popover: 1500;
+  --z-tooltip: 1600;
+}
+
+/* ===== BASE STYLES ===== */
+
+* {
+  @apply border-darwin-border;
+}
+
+html {
+  @apply bg-darwin-bg text-darwin-text;
+  @apply antialiased;
+}
+
+body {
+  @apply font-body;
+  @apply overflow-x-hidden;
+}
+
+/* ===== GLASS MORPHISM UTILITY CLASSES ===== */
+
+.glass {
+  background: var(--color-glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--color-glass-border);
+  box-shadow: var(--shadow-glass);
+}
+
+.glass-strong {
+  background: oklch(20% 0.02 270 / 0.15);
+  backdrop-filter: blur(16px);
+  border: 1px solid oklch(80% 0.05 270 / 0.15);
+  box-shadow: var(--shadow-glass);
+}
+
+/* ===== GRADIENT UTILITIES ===== */
+
+.gradient-primary {
+  background: var(--gradient-primary);
+}
+
+.gradient-secondary {
+  background: var(--gradient-secondary);
+}
+
+.gradient-accent {
+  background: var(--gradient-accent);
+}
+
+.gradient-text-primary {
+  background: var(--gradient-primary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ===== CUSTOM ANIMATIONS ===== */
+
+@keyframes shimmer {
+  0% {
+    background-position: -200px 0;
+  }
+  100% {
+    background-position: calc(200px + 100%) 0;
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: var(--shadow-glow-primary);
+  }
+  50% {
+    box-shadow: 0 0 30px oklch(65% 0.25 270 / 0.5);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Apply animations */
+.animate-shimmer {
+  animation: shimmer 1.5s infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.animate-fade-in {
+  animation: fade-in var(--duration-base) var(--ease-out);
+}
+
+.animate-slide-up {
+  animation: slide-up var(--duration-base) var(--ease-out);
+}
+
+.animate-scale-in {
+  animation: scale-in var(--duration-fast) var(--ease-out);
+}
+
+/* ===== SCROLLBAR STYLING ===== */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-darwin-surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-darwin-border);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-darwin-primary);
+}
+
+/* ===== SELECTION ===== */
+
+::selection {
+  background: var(--color-darwin-primary);
+  color: white;
+}
+
+/* ===== FOCUS VISIBLE ===== */
+
+*:focus-visible {
+  outline: 2px solid var(--color-darwin-primary);
+  outline-offset: 2px;
+}

@@ -1,0 +1,94 @@
+# DARWIN Production Configuration
+# Loaded by CONFIG_FILE=/app/config/production.yaml in the API container
+
+ai:
+  providers:
+    vertex_ai:
+      enabled: true
+      project_id: "pcs-helio"
+      location: "us-central1"
+      model: "gemini-1.5-pro"
+      timeout_ms: 30000
+    openai:
+      enabled: true
+      model: "gpt-4o"
+      max_tokens: 4000
+      temperature: 0.7
+    ollama:
+      enabled: false
+      base_url: "http://ollama:11434"
+      model: "llama2"
+  routing:
+    local_first: false
+    timeout_ms: 30000
+    retries: 2
+    fallback_chain: ["vertex_ai", "openai"]
+
+hybrid_ai:
+  local_first: false
+  allow_web_bursts: true
+  default_provider: vertex_ai
+  timeouts:
+    request_timeout: 30
+  retries:
+    max_attempts: 2
+  routing:
+    weights:
+      openai: 40
+      vertex_ai: 50
+      anthropic: 10
+      local_ollama: 0
+
+performance:
+  jax_platform: "cpu"
+  batch_size: 32
+  cache_ttl_seconds: 3600
+  max_workers: 4
+
+features:
+  rag_plus: true
+  kec_metrics: true
+  scientific_discovery: true
+  score_contracts: true
+  multi_agent: true
+  multi_ai_hub: true
+  knowledge_graph: true
+  cross_domain_discovery: true
+  mcp_server: true
+  real_time_processing: true
+  advanced_analytics: true
+  experimental_features: false
+
+cache:
+  backend: "redis"
+  ttl_default: 3600
+  ttl_ml_results: 7200
+
+monitoring:
+  enabled: true
+  log_level: "INFO"
+  metrics_enabled: true
+  trace_enabled: false
+
+security:
+  auth_enabled: true
+  rate_limit_enabled: true
+  rate_limit_per_minute: 60
+  cors_enabled: true
+
+agents:
+  biomaterials:
+    enabled: true
+    model: "gemini-1.5-pro"
+  mathematics:
+    enabled: true
+    model: "gpt-4o"
+  philosophy:
+    enabled: true
+    model: "gpt-4o"
+  literature:
+    enabled: true
+    model: "gemini-1.5-pro"
+  synthesis:
+    enabled: true
+    model: "gpt-4o"

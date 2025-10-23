@@ -1,0 +1,468 @@
+/**
+ * Design Tokens - DARWIN Frontend
+ * Modern design system with scientific rigor
+ * 
+ * Features:
+ * - OKLCH color space for perceptual uniformity
+ * - 4px base spacing scale
+ * - System fonts + Geist for code
+ * - Consistent border radius scale
+ * - Multi-level shadow system
+ * - Smooth transitions
+ */
+
+:root {
+  /* === COLORS (OKLCH Space) === */
+  
+  /* Primary Colors */
+  --color-primary-50: oklch(0.95 0.02 240);
+  --color-primary-100: oklch(0.90 0.04 240);
+  --color-primary-200: oklch(0.80 0.08 240);
+  --color-primary-300: oklch(0.70 0.12 240);
+  --color-primary-400: oklch(0.60 0.16 240);
+  --color-primary-500: oklch(0.50 0.20 240); /* Base */
+  --color-primary-600: oklch(0.40 0.20 240);
+  --color-primary-700: oklch(0.30 0.18 240);
+  --color-primary-800: oklch(0.20 0.15 240);
+  --color-primary-900: oklch(0.10 0.10 240);
+  --color-primary-950: oklch(0.05 0.05 240);
+
+  /* Secondary Colors (Scientific Green) */
+  --color-secondary-50: oklch(0.95 0.02 140);
+  --color-secondary-100: oklch(0.90 0.04 140);
+  --color-secondary-200: oklch(0.80 0.08 140);
+  --color-secondary-300: oklch(0.70 0.12 140);
+  --color-secondary-400: oklch(0.60 0.16 140);
+  --color-secondary-500: oklch(0.50 0.20 140); /* Base */
+  --color-secondary-600: oklch(0.40 0.20 140);
+  --color-secondary-700: oklch(0.30 0.18 140);
+  --color-secondary-800: oklch(0.20 0.15 140);
+  --color-secondary-900: oklch(0.10 0.10 140);
+  --color-secondary-950: oklch(0.05 0.05 140);
+
+  /* Accent Colors (Research Orange) */
+  --color-accent-50: oklch(0.95 0.02 60);
+  --color-accent-100: oklch(0.90 0.04 60);
+  --color-accent-200: oklch(0.80 0.08 60);
+  --color-accent-300: oklch(0.70 0.12 60);
+  --color-accent-400: oklch(0.60 0.16 60);
+  --color-accent-500: oklch(0.50 0.20 60); /* Base */
+  --color-accent-600: oklch(0.40 0.20 60);
+  --color-accent-700: oklch(0.30 0.18 60);
+  --color-accent-800: oklch(0.20 0.15 60);
+  --color-accent-900: oklch(0.10 0.10 60);
+  --color-accent-950: oklch(0.05 0.05 60);
+
+  /* Semantic Colors */
+  --color-success-50: oklch(0.95 0.02 140);
+  --color-success-500: oklch(0.50 0.20 140);
+  --color-success-900: oklch(0.10 0.10 140);
+
+  --color-warning-50: oklch(0.95 0.02 80);
+  --color-warning-500: oklch(0.50 0.20 80);
+  --color-warning-900: oklch(0.10 0.10 80);
+
+  --color-error-50: oklch(0.95 0.02 20);
+  --color-error-500: oklch(0.50 0.20 20);
+  --color-error-900: oklch(0.10 0.10 20);
+
+  --color-info-50: oklch(0.95 0.02 240);
+  --color-info-500: oklch(0.50 0.20 240);
+  --color-info-900: oklch(0.10 0.10 240);
+
+  /* Neutral Colors */
+  --color-neutral-50: oklch(0.98 0.005 0);
+  --color-neutral-100: oklch(0.95 0.01 0);
+  --color-neutral-200: oklch(0.90 0.02 0);
+  --color-neutral-300: oklch(0.85 0.03 0);
+  --color-neutral-400: oklch(0.70 0.04 0);
+  --color-neutral-500: oklch(0.50 0.05 0); /* Base */
+  --color-neutral-600: oklch(0.40 0.05 0);
+  --color-neutral-700: oklch(0.30 0.04 0);
+  --color-neutral-800: oklch(0.20 0.03 0);
+  --color-neutral-900: oklch(0.10 0.02 0);
+  --color-neutral-950: oklch(0.05 0.01 0);
+
+  /* === SPACING (4px base scale) === */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+  --space-40: 160px;
+  --space-48: 192px;
+  --space-56: 224px;
+  --space-64: 256px;
+
+  /* === TYPOGRAPHY === */
+  
+  /* Font Families */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-code: "Geist Mono", var(--font-mono);
+
+  /* Font Sizes */
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.25rem;    /* 20px */
+  --text-2xl: 1.5rem;    /* 24px */
+  --text-3xl: 1.875rem;  /* 30px */
+  --text-4xl: 2.25rem;   /* 36px */
+  --text-5xl: 3rem;      /* 48px */
+  --text-6xl: 3.75rem;   /* 60px */
+  --text-7xl: 4.5rem;    /* 72px */
+  --text-8xl: 6rem;      /* 96px */
+  --text-9xl: 8rem;      /* 128px */
+
+  /* Font Weights */
+  --font-thin: 100;
+  --font-extralight: 200;
+  --font-light: 300;
+  --font-normal: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+  --font-extrabold: 800;
+  --font-black: 900;
+
+  /* Line Heights */
+  --leading-none: 1;
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+  --leading-loose: 2;
+
+  /* Letter Spacing */
+  --tracking-tighter: -0.05em;
+  --tracking-tight: -0.025em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.025em;
+  --tracking-wider: 0.05em;
+  --tracking-widest: 0.1em;
+
+  /* === BORDER RADIUS === */
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-base: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-full: 9999px;
+
+  /* === SHADOWS === */
+  --shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.05);
+  --shadow-base: 0 1px 3px 0 oklch(0 0 0 / 0.1), 0 1px 2px -1px oklch(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1);
+  --shadow-xl: 0 20px 25px -5px oklch(0 0 0 / 0.1), 0 8px 10px -6px oklch(0 0 0 / 0.1);
+  --shadow-2xl: 0 25px 50px -12px oklch(0 0 0 / 0.25);
+  --shadow-inner: inset 0 2px 4px 0 oklch(0 0 0 / 0.05);
+
+  /* === TRANSITIONS === */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-bounce: 500ms cubic-bezier(0.68, -0.55, 0.265, 1.55);
+
+  /* === Z-INDEX === */
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-fixed: 1030;
+  --z-modal-backdrop: 1040;
+  --z-modal: 1050;
+  --z-popover: 1060;
+  --z-tooltip: 1070;
+  --z-toast: 1080;
+
+  /* === BREAKPOINTS === */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  /* === COMPONENT TOKENS === */
+  
+  /* Buttons */
+  --button-height-sm: 32px;
+  --button-height-base: 40px;
+  --button-height-lg: 48px;
+  --button-padding-x-sm: var(--space-3);
+  --button-padding-x-base: var(--space-4);
+  --button-padding-x-lg: var(--space-6);
+  --button-border-radius: var(--radius-md);
+
+  /* Inputs */
+  --input-height-sm: 32px;
+  --input-height-base: 40px;
+  --input-height-lg: 48px;
+  --input-padding-x: var(--space-3);
+  --input-border-radius: var(--radius-md);
+  --input-border-width: 1px;
+
+  /* Cards */
+  --card-padding: var(--space-6);
+  --card-border-radius: var(--radius-lg);
+  --card-shadow: var(--shadow-md);
+
+  /* Modals */
+  --modal-backdrop: oklch(0 0 0 / 0.5);
+  --modal-border-radius: var(--radius-xl);
+  --modal-shadow: var(--shadow-2xl);
+
+  /* === GLASSMORPHISM === */
+  --glass-bg: oklch(1 0 0 / 0.1);
+  --glass-border: oklch(1 0 0 / 0.2);
+  --glass-backdrop-blur: 16px;
+  --glass-saturate: 180%;
+
+  /* === GRADIENTS === */
+  --gradient-primary: linear-gradient(135deg, var(--color-primary-500), var(--color-primary-700));
+  --gradient-secondary: linear-gradient(135deg, var(--color-secondary-500), var(--color-secondary-700));
+  --gradient-accent: linear-gradient(135deg, var(--color-accent-500), var(--color-accent-700));
+  --gradient-rainbow: linear-gradient(135deg, 
+    var(--color-primary-500), 
+    var(--color-secondary-500), 
+    var(--color-accent-500)
+  );
+
+  /* === ANIMATIONS === */
+  --animate-spin: spin 1s linear infinite;
+  --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-bounce: bounce 1s infinite;
+  --animate-ping: ping 1s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-fade-in: fadeIn 0.5s ease-in-out;
+  --animate-slide-up: slideUp 0.3s ease-out;
+  --animate-slide-down: slideDown 0.3s ease-out;
+  --animate-scale-in: scaleIn 0.2s ease-out;
+}
+
+/* === DARK MODE === */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Adjust colors for dark mode */
+    --color-neutral-50: oklch(0.05 0.01 0);
+    --color-neutral-100: oklch(0.10 0.02 0);
+    --color-neutral-200: oklch(0.20 0.03 0);
+    --color-neutral-300: oklch(0.30 0.04 0);
+    --color-neutral-400: oklch(0.50 0.05 0);
+    --color-neutral-500: oklch(0.70 0.04 0); /* Base */
+    --color-neutral-600: oklch(0.80 0.03 0);
+    --color-neutral-700: oklch(0.85 0.02 0);
+    --color-neutral-800: oklch(0.90 0.01 0);
+    --color-neutral-900: oklch(0.95 0.005 0);
+    --color-neutral-950: oklch(0.98 0.005 0);
+
+    /* Adjust shadows for dark mode */
+    --shadow-sm: 0 1px 2px 0 oklch(0 0 0 / 0.3);
+    --shadow-base: 0 1px 3px 0 oklch(0 0 0 / 0.4), 0 1px 2px -1px oklch(0 0 0 / 0.4);
+    --shadow-md: 0 4px 6px -1px oklch(0 0 0 / 0.4), 0 2px 4px -2px oklch(0 0 0 / 0.4);
+    --shadow-lg: 0 10px 15px -3px oklch(0 0 0 / 0.4), 0 4px 6px -4px oklch(0 0 0 / 0.4);
+    --shadow-xl: 0 20px 25px -5px oklch(0 0 0 / 0.4), 0 8px 10px -6px oklch(0 0 0 / 0.4);
+    --shadow-2xl: 0 25px 50px -12px oklch(0 0 0 / 0.5);
+
+    /* Adjust glassmorphism for dark mode */
+    --glass-bg: oklch(0 0 0 / 0.2);
+    --glass-border: oklch(1 0 0 / 0.1);
+  }
+}
+
+/* === KEYFRAMES === */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(-25%);
+    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
+  }
+  50% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+@keyframes ping {
+  75%, 100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* === UTILITY CLASSES === */
+
+/* Glassmorphism */
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(var(--glass-backdrop-blur));
+  -webkit-backdrop-filter: blur(var(--glass-backdrop-blur));
+  background-color: var(--glass-bg);
+}
+
+.glass-strong {
+  background: oklch(1 0 0 / 0.2);
+  border: 1px solid oklch(1 0 0 / 0.3);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+
+/* Gradients */
+.gradient-primary {
+  background: var(--gradient-primary);
+}
+
+.gradient-secondary {
+  background: var(--gradient-secondary);
+}
+
+.gradient-accent {
+  background: var(--gradient-accent);
+}
+
+.gradient-rainbow {
+  background: var(--gradient-rainbow);
+}
+
+/* Animations */
+.animate-spin {
+  animation: var(--animate-spin);
+}
+
+.animate-pulse {
+  animation: var(--animate-pulse);
+}
+
+.animate-bounce {
+  animation: var(--animate-bounce);
+}
+
+.animate-ping {
+  animation: var(--animate-ping);
+}
+
+.animate-fade-in {
+  animation: var(--animate-fade-in);
+}
+
+.animate-slide-up {
+  animation: var(--animate-slide-up);
+}
+
+.animate-slide-down {
+  animation: var(--animate-slide-down);
+}
+
+.animate-scale-in {
+  animation: var(--animate-scale-in);
+}
+
+/* Hover effects */
+.hover-lift {
+  transition: transform var(--transition-base);
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+}
+
+.hover-glow {
+  transition: box-shadow var(--transition-base);
+}
+
+.hover-glow:hover {
+  box-shadow: 0 0 20px oklch(var(--color-primary-500) / 0.3);
+}
+
+.hover-scale {
+  transition: transform var(--transition-base);
+}
+
+.hover-scale:hover {
+  transform: scale(1.05);
+}
+
+/* Focus states */
+.focus-ring {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+}
+
+.focus-ring:focus {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+/* Scientific notation */
+.scientific-notation {
+  font-family: var(--font-code);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Data visualization colors */
+.data-viz-1 { color: var(--color-primary-500); }
+.data-viz-2 { color: var(--color-secondary-500); }
+.data-viz-3 { color: var(--color-accent-500); }
+.data-viz-4 { color: var(--color-warning-500); }
+.data-viz-5 { color: var(--color-error-500); }
+.data-viz-6 { color: var(--color-info-500); }

@@ -1,0 +1,1 @@
+# Philosophy Plugin Package

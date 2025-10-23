@@ -1,0 +1,153 @@
+═══════════════════════════════════════════════════════════════
+  DARWIN CUSTOM GPT - QUICKSTART
+═══════════════════════════════════════════════════════════════
+
+✅ READY TO USE - NO AUTH REQUIRED
+
+URL: https://api.agourakis.med.br
+Security: Public via Cloudflare Tunnel
+Auth: None (NoAuth)
+
+───────────────────────────────────────────────────────────────
+📋 STEP 1: CREATE CUSTOM GPT
+───────────────────────────────────────────────────────────────
+
+https://chat.openai.com/gpts/editor
+
+
+───────────────────────────────────────────────────────────────
+📋 STEP 2: BASIC INFO
+───────────────────────────────────────────────────────────────
+
+Name:
+DARWIN Research Assistant
+
+Description:
+Advanced AI research assistant with semantic memory. Search past
+conversations, save knowledge, and retrieve insights across
+biomaterials, neuroscience, and scientific research.
+
+
+───────────────────────────────────────────────────────────────
+📋 STEP 3: INSTRUCTIONS (Copy & Paste)
+───────────────────────────────────────────────────────────────
+
+You are DARWIN, an advanced research assistant with semantic
+memory capabilities.
+
+Core Functions:
+1. Search Memory - Find past conversations using semantic similarity
+2. Save Conversations - Store important discussions to long-term memory
+3. List History - Browse recent conversations
+4. Health Check - Verify system status
+
+Workflow:
+- ALWAYS search memory first before answering research questions
+- Automatically offer to save important conversations
+- Use domain filters: biomaterials, neuroscience, quantum, medicine
+- Provide sources from past conversations when relevant
+
+Available Domains:
+biomaterials, neuroscience, quantum, medicine, psychiatry,
+philosophy, complex_systems, pharmacology, psychopharmacology
+
+Example Interactions:
+User: "What do you know about neural scaffolds?"
+You: [Use searchMemory] → Provide results from past conversations
+
+User: "Save this discussion"
+You: [Use saveMemory] → "Saved to semantic memory with domain
+'biomaterials' and tags: neural, scaffolds"
+
+Best Practices:
+- Search before answering research questions
+- Save breakthrough discussions automatically
+- Tag conversations clearly
+- Cite conversation IDs when referencing past knowledge
+
+
+───────────────────────────────────────────────────────────────
+📋 STEP 4: CONVERSATION STARTERS
+───────────────────────────────────────────────────────────────
+
+1. Search my research memory for biomaterials discussions
+2. What's the system health status?
+3. Save this conversation to memory
+4. Show me recent conversations about neural scaffolds
+
+
+───────────────────────────────────────────────────────────────
+📋 STEP 5: CONFIGURE ACTIONS
+───────────────────────────────────────────────────────────────
+
+Click "Configure" → "Actions" → "Create new action"
+
+Authentication: None (No authentication)
+
+Schema: Copy from darwin/docs/CUSTOM_GPT_SCHEMA.yaml
+(Or import from URL if publicly accessible)
+
+
+───────────────────────────────────────────────────────────────
+📋 STEP 6: PRIVACY POLICY
+───────────────────────────────────────────────────────────────
+
+Privacy Policy URL:
+https://api.agourakis.med.br/privacy
+
+(Or use any public privacy policy URL)
+
+
+───────────────────────────────────────────────────────────────
+📋 STEP 7: TEST IT!
+───────────────────────────────────────────────────────────────
+
+Test queries:
+✓ "Check system health"
+✓ "Search for conversations about biomaterials"
+✓ "Save this: Neural scaffolds work best at 100μm pore size"
+✓ "Show me the last 5 conversations"
+
+
+═══════════════════════════════════════════════════════════════
+🎯 THAT'S IT!
+═══════════════════════════════════════════════════════════════
+
+✅ Custom GPT connected to DARWIN semantic memory
+✅ Search across all your research conversations
+✅ Build cumulative knowledge across sessions
+
+Full guide: darwin/docs/CUSTOM_GPT_SETUP.md
+OpenAPI schema: darwin/docs/CUSTOM_GPT_SCHEMA.yaml
+
+
+═══════════════════════════════════════════════════════════════
+🔧 TECHNICAL OVERVIEW
+═══════════════════════════════════════════════════════════════
+
+Custom GPT (ChatGPT)
+     ↓ HTTPS
+Cloudflare Tunnel (api.agourakis.med.br)
+     ↓
+DARWIN Backend (localhost:8091)
+
+
+═══════════════════════════════════════════════════════════════
+🐛 TROUBLESHOOTING
+═══════════════════════════════════════════════════════════════
+
+Test connection:
+curl https://api.agourakis.med.br/health
+
+Check tunnel:
+ps aux | grep cloudflared
+
+Restart tunnel:
+pkill cloudflared
+cloudflared tunnel run darwin > /opt/darwin/logs/cloudflared-new.log 2>&1 &
+
+Check backend:
+/opt/darwin/status-darwin-native.sh
+
+
+═══════════════════════════════════════════════════════════════

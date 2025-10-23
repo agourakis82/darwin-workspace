@@ -1,0 +1,59 @@
+# HuggingFace Plugin - CPU-Only Docker Image
+FROM python:3.11-slim
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Upgrade pip
+RUN pip install --upgrade pip
+
+# Install PyTorch CPU-only
+RUN pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+
+# Install transformers and dependencies
+RUN pip install \
+    transformers[torch] \
+    sentence-transformers \
+    peft \
+    datasets \
+    httpx \
+    fastapi \
+    uvicorn[standard] \
+    pydantic
+
+# Copy application code
+COPY darwin/ /app/darwin/
+COPY requirements.txt /app/
+
+# Install application dependencies
+RUN pip install -r requirements.txt
+
+# Create model cache directory
+RUN mkdir -p /models/cache /models/embeddings
+
+# Set environment variables
+ENV PYTHONPATH=/app
+ENV TRANSFORMERS_CACHE=/models/cache
+ENV HF_HOME=/models/cache
+
+# Expose port
+EXPOSE 8091
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD python -c "import requests; requests.get('http://localhost:8091/api/v1/plugins/huggingface/health')"
+
+# Run application
+CMD ["python", "-m", "darwin.backend.kec_unified_api.app.main"]
+
+
+
+
+
+
+

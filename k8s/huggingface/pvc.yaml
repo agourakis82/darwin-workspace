@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: huggingface-models-pvc
+  namespace: darwin
+  labels:
+    app: darwin
+    component: huggingface-plugin
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Gi  # Space for models
+  storageClassName: local-path  # K3s default, adjust for your cluster
+
+
+
+
+
+
+

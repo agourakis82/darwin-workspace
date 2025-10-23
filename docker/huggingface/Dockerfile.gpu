@@ -1,0 +1,67 @@
+# HuggingFace Plugin - GPU-Enabled Docker Image
+FROM nvidia/cuda:11.8.0-runtime-ubuntu22.04
+
+# Set working directory
+WORKDIR /app
+
+# Install Python 3.11
+RUN apt-get update && apt-get install -y \
+    python3.11 \
+    python3.11-dev \
+    python3-pip \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Upgrade pip
+RUN pip3 install --upgrade pip
+
+# Install PyTorch with CUDA support
+RUN pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+
+# Install transformers and dependencies
+RUN pip3 install \
+    transformers[torch] \
+    accelerate \
+    sentence-transformers \
+    peft \
+    datasets \
+    httpx \
+    fastapi \
+    uvicorn[standard] \
+    pydantic
+
+# Optional: Install vLLM for fast inference
+RUN pip3 install vllm || echo "vLLM installation failed (optional)"
+
+# Copy application code
+COPY darwin/ /app/darwin/
+COPY requirements.txt /app/
+
+# Install application dependencies
+RUN pip3 install -r requirements.txt
+
+# Create model cache directory
+RUN mkdir -p /models/cache /models/embeddings /models/fine-tuned
+
+# Set environment variables
+ENV PYTHONPATH=/app
+ENV TRANSFORMERS_CACHE=/models/cache
+ENV HF_HOME=/models/cache
+ENV CUDA_VISIBLE_DEVICES=0
+
+# Expose port
+EXPOSE 8091
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+  CMD python3 -c "import requests; requests.get('http://localhost:8091/api/v1/plugins/huggingface/health')"
+
+# Run application
+CMD ["python3", "-m", "darwin.backend.kec_unified_api.app.main"]
+
+
+
+
+
+
+

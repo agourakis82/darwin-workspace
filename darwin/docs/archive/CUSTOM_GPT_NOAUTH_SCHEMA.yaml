@@ -1,0 +1,275 @@
+openapi: 3.1.0
+info:
+  title: DARWIN Research Assistant API
+  description: Advanced AI research platform with semantic memory, scientific analysis, and knowledge discovery. Protected by Tailscale network access.
+  version: 1.0.0
+servers:
+  - url: https://api.agourakis.med.br
+    description: DARWIN Production API via Cloudflare
+
+paths:
+  /health:
+    get:
+      operationId: checkHealth
+      summary: Check DARWIN system health
+      description: Verify all DARWIN components are operational
+      responses:
+        '200':
+          description: System status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: healthy
+                  service:
+                    type: string
+                  version:
+                    type: string
+
+  /api/v1/mcp/search:
+    get:
+      operationId: searchMemory
+      summary: Search semantic memory
+      description: Search past conversations across all platforms using semantic similarity
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Search query to find relevant conversations
+          example: biomaterials scaffold design
+        - name: top_k
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+          description: Number of results to return
+        - name: domain
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by scientific domain (biomaterials, neuroscience, quantum, etc.)
+      responses:
+        '200':
+          description: Search results from semantic memory
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  query:
+                    type: string
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        title:
+                          type: string
+                        content:
+                          type: string
+                        score:
+                          type: number
+                        platform:
+                          type: string
+                        domain:
+                          type: string
+                        created_at:
+                          type: string
+                        tags:
+                          type: array
+                          items:
+                            type: string
+                  total_count:
+                    type: integer
+                  timestamp:
+                    type: string
+
+  /api/v1/mcp/save:
+    post:
+      operationId: saveMemory
+      summary: Save conversation to memory
+      description: Store conversation for future retrieval and semantic search
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - content
+              properties:
+                title:
+                  type: string
+                  description: Conversation title
+                  example: Neural Scaffolds Design Discussion
+                content:
+                  type: string
+                  description: Full conversation content
+                domain:
+                  type: string
+                  description: Scientific domain
+                  default: general
+                  enum:
+                    - biomaterials
+                    - neuroscience
+                    - quantum
+                    - psychiatry
+                    - philosophy
+                    - complex_systems
+                    - medicine
+                    - pharmacology
+                    - psychopharmacology
+                    - general
+                tags:
+                  type: array
+                  items:
+                    type: string
+                  description: Tags for categorization
+                  example:
+                    - scaffolds
+                    - neural
+                    - porosity
+                platform:
+                  type: string
+                  default: chatgpt
+                  description: Platform where conversation occurred
+      responses:
+        '200':
+          description: Conversation saved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  title:
+                    type: string
+                  message:
+                    type: string
+                    example: Successfully saved conversation to semantic memory
+                  timestamp:
+                    type: string
+
+  /api/v1/mcp/conversations:
+    get:
+      operationId: listMemory
+      summary: List recent conversations
+      description: Retrieve recent conversations from semantic memory
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+          description: Number of conversations to retrieve
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+          description: Offset for pagination
+        - name: domain
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by domain
+        - name: platform
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by platform
+      responses:
+        '200':
+          description: List of recent conversations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversations:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        title:
+                          type: string
+                        content:
+                          type: string
+                        platform:
+                          type: string
+                        domain:
+                          type: string
+                        created_at:
+                          type: string
+                        updated_at:
+                          type: string
+                        tags:
+                          type: array
+                          items:
+                            type: string
+                        metadata:
+                          type: object
+                  total_count:
+                    type: integer
+                  timestamp:
+                    type: string
+
+  /api/v1/mcp/conversations/{conversation_id}:
+    get:
+      operationId: getConversation
+      summary: Get specific conversation
+      description: Retrieve a specific conversation by ID
+      parameters:
+        - name: conversation_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: ID of the conversation to retrieve
+      responses:
+        '200':
+          description: Conversation details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  title:
+                    type: string
+                  content:
+                    type: string
+                  domain:
+                    type: string
+                  tags:
+                    type: array
+                    items:
+                      type: string
+                  platform:
+                    type: string
+                  created_at:
+                    type: string
+                  updated_at:
+                    type: string
+                  metadata:
+                    type: object
+        '404':
+          description: Conversation not found

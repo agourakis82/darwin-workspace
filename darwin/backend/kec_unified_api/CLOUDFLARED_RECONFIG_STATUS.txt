@@ -1,0 +1,177 @@
+════════════════════════════════════════════════════════════════════════════════
+🔧 CLOUDFLARED RECONFIGURATION - STATUS
+════════════════════════════════════════════════════════════════════════════════
+
+📅 Data: 2025-10-21 10:40 UTC
+🎯 Objetivo: Reconfigurar Cloudflared para acessar services do K8s
+📊 Status: ⚠️ REQUER AÇÃO MANUAL NO DASHBOARD
+
+════════════════════════════════════════════════════════════════════════════════
+🔍 DESCOBERTA
+════════════════════════════════════════════════════════════════════════════════
+
+❌ PROBLEMA:
+   Cloudflared está configurado via Cloudflare Dashboard (remoto)
+   Não usa ConfigMap local do Kubernetes
+   Rotas apontam para 127.0.0.1 (localhost do pod)
+
+✅ SOLUÇÃO:
+   Atualizar rotas no Cloudflare Dashboard
+   Apontar para services do Kubernetes
+
+════════════════════════════════════════════════════════════════════════════════
+📋 AÇÕES REALIZADAS
+════════════════════════════════════════════════════════════════════════════════
+
+✅ ConfigMap criado: cloudflared-config (namespace darwin)
+✅ Deployment atualizado: Monta ConfigMap
+✅ Pods reiniciados: 2/2 Running
+✅ Services K8s identificados:
+   - darwin-rag-service.darwin-rag:8091 (LoadBalancer)
+   - ollama-service.darwin-rag:11434 (ClusterIP)
+   - qdrant-service.darwin-rag:6333 (ClusterIP)
+   - darwin-qdrant.darwin:8000 (ClusterIP)
+   - darwin-core.darwin:8090 (ClusterIP)
+   - darwin-remote-mcp.darwin:8093 (ClusterIP + LoadBalancer externo)
+
+════════════════════════════════════════════════════════════════════════════════
+⏳ AÇÃO NECESSÁRIA (VOCÊ)
+════════════════════════════════════════════════════════════════════════════════
+
+🌐 ACESSE CLOUDFLARE DASHBOARD:
+   https://dash.cloudflare.com/
+
+📍 NAVEGUE:
+   Zero Trust > Networks > Tunnels
+   Tunnel ID: 641d26a6-c464-4180-85e9-2f713b3a5535
+
+✏️  ABA: "Public Hostname"
+
+🔧 EDITE CADA ROTA (PRIORIDADE):
+
+   1. ⭐ gpt.agourakis.med.br (CUSTOM GPT)
+      Service URL: http://darwin-rag-service.darwin-rag.svc.cluster.local:8091
+      OU: http://192.168.3.207:8091
+      
+   2. mcp-local.agourakis.med.br
+      Service URL: http://darwin-rag-service.darwin-rag.svc.cluster.local:8091
+      
+   3. mcp-public.agourakis.med.br
+      Service URL: http://darwin-rag-service.darwin-rag.svc.cluster.local:8091
+
+════════════════════════════════════════════════════════════════════════════════
+🎯 CONFIGURAÇÃO COMPLETA (TODAS AS ROTAS)
+════════════════════════════════════════════════════════════════════════════════
+
+HOSTNAME                    | SERVICE URL (K8s DNS)
+---------------------------|--------------------------------------------
+gpt.agourakis.med.br       | darwin-rag-service.darwin-rag:8091 ⭐
+api.agourakis.med.br       | darwin-core.darwin:8090
+ollama.agourakis.med.br    | ollama-service.darwin-rag:11434
+chroma.agourakis.med.br    | darwin-qdrant.darwin:8000
+app.agourakis.med.br       | envoy-gateway.darwin:80
+mcp.agourakis.med.br       | darwin-remote-mcp.darwin:8093
+mcp-local.agourakis.med.br | darwin-rag-service.darwin-rag:8091
+mcp-public.agourakis.med.br| darwin-rag-service.darwin-rag:8091
+
+CONFIGURAÇÕES ADICIONAIS:
+- Connect Timeout: 300s
+- No TLS Verify: ✅ Enabled
+
+════════════════════════════════════════════════════════════════════════════════
+🔄 ALTERNATIVA (SE DNS NÃO FUNCIONAR)
+════════════════════════════════════════════════════════════════════════════════
+
+Use LoadBalancer IPs ao invés de DNS interno:
+
+HOSTNAME                    | SERVICE URL (LoadBalancer IP)
+---------------------------|--------------------------------
+gpt.agourakis.med.br       | http://192.168.3.207:8091 ⭐
+api.agourakis.med.br       | (ClusterIP only, sem LoadBalancer)
+mcp.agourakis.med.br       | http://192.168.3.207:8093
+mcp-local.agourakis.med.br | http://192.168.3.207:8091
+mcp-public.agourakis.med.br| http://192.168.3.207:8091
+
+════════════════════════════════════════════════════════════════════════════════
+🧪 TESTAR APÓS CONFIGURAR
+════════════════════════════════════════════════════════════════════════════════
+
+1. Aguarde 30-60 segundos (propagação)
+
+2. Execute:
+   cd /home/agourakis82/workspace/kec-biomaterials-scaffolds/darwin/backend/kec_unified_api
+   ./test_urls_cloudflare.sh
+
+3. Teste específico GPT:
+   curl https://gpt.agourakis.med.br/health
+
+4. Verifique Swagger:
+   curl https://gpt.agourakis.med.br/docs
+
+════════════════════════════════════════════════════════════════════════════════
+📚 DOCUMENTAÇÃO CRIADA
+════════════════════════════════════════════════════════════════════════════════
+
+✅ ATUALIZAR_CLOUDFLARED_DASHBOARD.md  - Guia completo passo-a-passo
+✅ CLOUDFLARED_RECONFIG_STATUS.txt     - Este arquivo (resumo)
+✅ test_urls_cloudflare.sh             - Script para testar URLs
+✅ URLS_PUBLICAS_CLOUDFLARE.md         - Lista de URLs
+✅ STATUS_URLS_CLOUDFLARE.md           - Diagnóstico detalhado
+
+════════════════════════════════════════════════════════════════════════════════
+🎯 PARA CUSTOM GPT
+════════════════════════════════════════════════════════════════════════════════
+
+APÓS CONFIGURAR NO DASHBOARD:
+
+Base URL: https://gpt.agourakis.med.br
+
+OpenAPI Endpoints:
+  POST /rag-local/query      - Query RAG system
+  GET  /rag-local/status     - Status check
+  GET  /health               - Health check
+  GET  /docs                 - API documentation
+
+Custom GPT Actions:
+  servers:
+    - url: https://gpt.agourakis.med.br
+  
+  paths:
+    /rag-local/query:
+      post:
+        operationId: queryRAG
+        ...
+
+════════════════════════════════════════════════════════════════════════════════
+✅ RESUMO
+════════════════════════════════════════════════════════════════════════════════
+
+FEITO (Kubernetes):
+  ✅ ConfigMap criado com rotas corretas
+  ✅ Deployment atualizado
+  ✅ Pods reiniciados (2/2 Running)
+  ✅ Services identificados
+  ✅ LoadBalancer IPs documentados
+  ✅ Scripts de teste criados
+  ✅ Documentação completa
+
+FALTA (Você - Dashboard):
+  ⏳ Acessar Cloudflare Dashboard
+  ⏳ Editar rotas públicas (Public Hostname)
+  ⏳ Atualizar Service URLs
+  ⏳ Testar URLs
+  ⏳ Configurar Custom GPT
+
+════════════════════════════════════════════════════════════════════════════════
+
+🔑 Dashboard: https://dash.cloudflare.com/
+🎯 Tunnel ID: 641d26a6-c464-4180-85e9-2f713b3a5535
+📄 Guia: cat ATUALIZAR_CLOUDFLARED_DASHBOARD.md
+
+Tempo estimado: 10-15 minutos
+Prioridade: ALTA (necessário para Custom GPT funcionar)
+
+════════════════════════════════════════════════════════════════════════════════
+
+
+

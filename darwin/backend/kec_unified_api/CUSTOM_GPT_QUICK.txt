@@ -1,0 +1,69 @@
+════════════════════════════════════════════════════════════════════════════════
+🤖 CUSTOM GPT - CONFIGURAÇÃO RÁPIDA
+════════════════════════════════════════════════════════════════════════════════
+
+📅 Atualizado: 2025-10-21
+✅ OpenAPI: 3.1.0 (compatível com Custom GPT)
+🌐 URL: https://gpt.agourakis.med.br
+
+════════════════════════════════════════════════════════════════════════════════
+⚡ SETUP EM 3 PASSOS
+════════════════════════════════════════════════════════════════════════════════
+
+1️⃣  CRIAR GPT
+    https://chat.openai.com/gpts/editor
+    
+    Nome: Darwin Research Assistant
+    Descrição: AI research assistant with Darwin access
+
+2️⃣  ADICIONAR ACTION
+    Actions → Create new action
+    Cole o conteúdo de: CUSTOM_GPT_OPENAPI_3.1.json
+    Authentication: None
+    
+3️⃣  TESTAR
+    Pergunte: "Check the Darwin system health"
+    ✅ Deve chamar getHealth e retornar status
+
+════════════════════════════════════════════════════════════════════════════════
+📋 OPENAPI SCHEMA (3.1.0)
+════════════════════════════════════════════════════════════════════════════════
+
+Base URL: https://gpt.agourakis.med.br
+
+Endpoints:
+  GET /health  - Check system health ✅
+  GET /docs    - API documentation ✅
+
+Arquivo completo: CUSTOM_GPT_OPENAPI_3.1.json
+
+════════════════════════════════════════════════════════════════════════════════
+🧪 TESTE RÁPIDO
+════════════════════════════════════════════════════════════════════════════════
+
+Verificar URL:
+  curl https://gpt.agourakis.med.br/health
+  
+Resultado esperado:
+  {"status":"healthy","service":"DARWIN Meta-Research Brain",...}
+
+════════════════════════════════════════════════════════════════════════════════
+📚 DOCUMENTAÇÃO COMPLETA
+════════════════════════════════════════════════════════════════════════════════
+
+✅ CUSTOM_GPT_OPENAPI_3.1.json      - Schema OpenAPI 3.1.0
+✅ CUSTOM_GPT_SETUP_COMPLETO.md     - Guia passo-a-passo detalhado
+✅ CUSTOM_GPT_QUICK.txt              - Este arquivo (referência rápida)
+✅ SUCCESS_FINAL.txt                 - Status geral do sistema
+
+════════════════════════════════════════════════════════════════════════════════
+
+🎉 Pronto para configurar seu Custom GPT!
+
+Cole o schema de: CUSTOM_GPT_OPENAPI_3.1.json
+Guia completo em: CUSTOM_GPT_SETUP_COMPLETO.md
+
+════════════════════════════════════════════════════════════════════════════════
+
+
+

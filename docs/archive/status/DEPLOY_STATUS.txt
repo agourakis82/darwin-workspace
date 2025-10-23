@@ -1,0 +1,176 @@
+╔═══════════════════════════════════════════════════════════════════════════╗
+║              DARWIN 2.0 - STATUS DE DEPLOY                                ║
+║                 14 de Outubro de 2025                                     ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+┌───────────────────────────────────────────────────────────────────────────┐
+│                    ❌ BLOQUEADOR DETECTADO                                 │
+└───────────────────────────────────────────────────────────────────────────┘
+
+  PROBLEMA:
+  ═════════
+  
+  Kubernetes cluster não está rodando.
+  
+  Erro: connection refused (127.0.0.1:46415)
+  
+  ─────────────────────────────────────────────────────────────────────────
+
+  O QUE ESTÁ PRONTO:
+  ══════════════════
+  
+  ✅ deploy.sh criado e executável
+  ✅ Código 100% completo
+  ✅ Configurações 100% prontas
+  ✅ Proto stubs gerados
+  ✅ Testes implementados
+  ✅ Scripts de segurança criados
+  ✅ Documentação completa
+  
+  TOTAL: 14 arquivos, ~45 KB
+
+┌───────────────────────────────────────────────────────────────────────────┐
+│                    🔧 SOLUÇÃO: CONFIGURAR KUBERNETES                       │
+└───────────────────────────────────────────────────────────────────────────┘
+
+  OPÇÃO 1: Minikube (Recomendado para Testes)
+  ════════════════════════════════════════════
+  
+  # Instalar
+  curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+  sudo install minikube-linux-amd64 /usr/local/bin/minikube
+  
+  # Iniciar (com GPU support)
+  minikube start --driver=docker --cpus=8 --memory=32768 --gpus=all
+  
+  # Verificar
+  kubectl get nodes
+  
+  Tempo: ~15 minutos
+
+  ─────────────────────────────────────────────────────────────────────────
+
+  OPÇÃO 2: K3s (Production-Ready)
+  ════════════════════════════════
+  
+  # Instalar
+  curl -sfL https://get.k3s.io | sh -
+  
+  # Configurar kubectl
+  sudo cp /etc/rancher/k3s/k3s.yaml ~/.kube/config
+  sudo chown $USER ~/.kube/config
+  
+  # Verificar
+  kubectl get nodes
+  
+  Tempo: ~10 minutos
+
+  ─────────────────────────────────────────────────────────────────────────
+
+  OPÇÃO 3: Cluster Existente
+  ═══════════════════════════
+  
+  # Configurar kubeconfig
+  export KUBECONFIG=/path/to/your/kubeconfig
+  
+  # Ou copiar
+  cp /path/to/your/kubeconfig ~/.kube/config
+  
+  # Verificar
+  kubectl get nodes
+  
+  Tempo: ~5 minutos
+
+┌───────────────────────────────────────────────────────────────────────────┐
+│                    ✅ APÓS CONFIGURAR KUBERNETES                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+  1. Verificar Cluster:
+  ═════════════════════
+  
+  $ kubectl cluster-info
+  $ kubectl get nodes
+  
+  Esperado:
+  • Kubernetes control plane is running
+  • CoreDNS is running
+  • Nodes: Ready
+
+  ─────────────────────────────────────────────────────────────────────────
+
+  2. Executar Deploy:
+  ═══════════════════
+  
+  $ ./deploy.sh
+  
+  Tempo: ~30 minutos
+  
+  Deploy:
+  • Namespace darwin
+  • NVIDIA device plugin
+  • ChromaDB
+  • Apache Pulsar
+  • Monitoring (Prometheus/Grafana)
+  • DARWIN Core
+  • Biomaterials Plugin
+  • (Opcional) Frontend Plugin
+
+  ─────────────────────────────────────────────────────────────────────────
+
+  3. Validações Pós-Deploy:
+  ═════════════════════════
+  
+  $ ./k8s/keda/install-keda.sh                    (10 min)
+  $ kubectl apply -f k8s/monitoring/slos.yaml     (5 min)
+  $ pytest tests/validation/test_kec_reproducibility.py -v -s  (30 min)
+  $ ./k8s/security/linkerd-install.sh             (10 min)
+  $ ./k8s/security/inject-mtls.sh                 (10 min)
+  $ kubectl apply -f k8s/chromadb/backup-cronjob.yaml  (5 min)
+  
+  Tempo total: ~2 horas
+
+┌───────────────────────────────────────────────────────────────────────────┐
+│                        📋 REQUISITOS                                       │
+└───────────────────────────────────────────────────────────────────────────┘
+
+  Hardware Mínimo:
+  ════════════════
+  • CPU: 4 cores (8 recomendado)
+  • RAM: 16 GB (32 GB recomendado)
+  • GPU: Opcional (1x NVIDIA 20GB VRAM para Biomaterials)
+  • Disk: 100 GB (200 GB recomendado)
+  
+  Software:
+  ═════════
+  • OS: Linux (Ubuntu 22.04+)
+  • Kubernetes: v1.28+
+  • Docker: 24.0+ (para Minikube)
+  • NVIDIA Driver: 535+ (se usar GPU)
+
+┌───────────────────────────────────────────────────────────────────────────┐
+│                        🎯 DECISÃO ATUAL                                    │
+└───────────────────────────────────────────────────────────────────────────┘
+
+  STATUS: ❌ NO-GO (Temporário)
+  
+  MOTIVO: Kubernetes cluster não disponível
+  
+  AÇÃO NECESSÁRIA:
+  • Configurar Kubernetes (15-30 min)
+  • Escolher: Minikube, K3s, ou cluster existente
+  
+  APÓS KUBERNETES:
+  • ✅ Código: 100% pronto
+  • ✅ Configs: 100% prontas
+  • ⏳ Deploy: ./deploy.sh
+  • ⏳ Validações: ~2h
+
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                    📝 PRÓXIMO PASSO                                       ║
+║                                                                           ║
+║  1. Configurar Kubernetes (escolha opção acima)                          ║
+║  2. Verificar: kubectl get nodes                                         ║
+║  3. Executar: ./deploy.sh                                                ║
+║                                                                           ║
+║  DARWIN 2.0 aguarda Kubernetes para deploy! ⏳                           ║
+╚═══════════════════════════════════════════════════════════════════════════╝

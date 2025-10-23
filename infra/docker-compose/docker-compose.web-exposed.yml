@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # Darwin MCP Web Server
+  darwin-mcp-web:
+    build:
+      context: ./mcp-darwin-server
+      dockerfile: Dockerfile
+    container_name: darwin-mcp-web
+    ports:
+      - "3333:3333"
+    environment:
+      - PORT=3333
+      - DARWIN_API_BASE=http://localhost:8090
+      - OLLAMA_API_BASE=http://ollama:11434
+    depends_on:
+      - ollama
+    networks:
+      - darwin-network
+    restart: unless-stopped
+
+  # Include base services from local hybrid
+  ollama:
+    image: ollama/ollama:latest
+    container_name: darwin-ollama-web
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    environment:
+      - OLLAMA_HOST=0.0.0.0
+    networks:
+      - darwin-network
+    restart: unless-stopped
+
+  # Cloudflare Tunnel
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: darwin-cloudflared
+    command: tunnel --config /etc/cloudflared/config.yml run
+    volumes:
+      - ./cloudflare-tunnel.yml:/etc/cloudflared/config.yml:ro
+      - ~/.cloudflared:/etc/cloudflared:ro
+    depends_on:
+      - darwin-mcp-web
+    networks:
+      - darwin-network
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
+
+networks:
+  darwin-network:
+    driver: bridge

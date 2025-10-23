@@ -1,0 +1,32 @@
+tunnel: ec452d34-4b1b-4e39-8032-cf2e225fb87d
+credentials-file: /home/agourakis82/.cloudflared/ec452d34-4b1b-4e39-8032-cf2e225fb87d.json
+
+ingress:
+  # MCP Server for ChatGPT Connectors (NEW)
+  - hostname: mcp.agourakis.med.br
+    service: http://192.168.3.207:8093
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 30s
+  
+  # DARWIN API (primary route)
+  - hostname: gpt.agourakis.med.br
+    path: /api/*
+    service: http://localhost:8090
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 30s
+      httpHostHeader: localhost:8090
+      
+  # DARWIN Web Interface and Extension (SECURED)
+  - hostname: gpt.agourakis.med.br
+    path: /
+    service: http://localhost:8092
+    originRequest:
+      noTLSVerify: true
+      connectTimeout: 30s
+      
+  # Catch-all (required)
+  - service: http_status:404
+
+loglevel: info

@@ -1,0 +1,38 @@
+# Add this to /etc/nginx/sites-enabled/darwin
+# Run: sudo nano /etc/nginx/sites-enabled/darwin
+
+# Tailscale Domain - Direct Backend Proxy (for Custom GPT)
+server {
+    listen 443 ssl;
+    server_name demetriospcs-1.tail21cbc4.ts.net;
+
+    # SSL Configuration
+    ssl_certificate /etc/nginx/ssl/darwin.crt;
+    ssl_certificate_key /etc/nginx/ssl/darwin.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+
+    # Logs
+    access_log /var/log/nginx/tailscale-access.log;
+    error_log /var/log/nginx/tailscale-error.log;
+
+    # Direct proxy to backend - NO authentication redirect
+    location / {
+        proxy_pass http://localhost:8091;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header Authorization $http_authorization;
+
+        # Increase timeouts for long-running requests
+        proxy_read_timeout 300;
+        proxy_connect_timeout 300;
+        proxy_send_timeout 300;
+    }
+}
+
+# After adding, run:
+# sudo nginx -t
+# sudo systemctl reload nginx

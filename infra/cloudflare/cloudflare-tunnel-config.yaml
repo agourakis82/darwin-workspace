@@ -1,0 +1,19 @@
+# Cloudflare Tunnel Configuration for DARWIN API
+# Usage: cloudflared tunnel --config cloudflare-tunnel-config.yaml run
+
+tunnel: TUNNEL_ID_HERE
+credentials-file: /home/agourakis82/.cloudflared/TUNNEL_ID_HERE.json
+
+ingress:
+  # DARWIN API
+  - hostname: darwin.agourakis.med.br
+    service: http://localhost:8090
+    originRequest:
+      noTLSVerify: true
+  
+  # Catch-all rule (required)
+  - service: http_status:404
+
+# Logging
+loglevel: info
+

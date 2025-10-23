@@ -1,0 +1,234 @@
+apiVersion: v1
+data:
+  darwin-remote-mcp-server.py: "#!/usr/bin/env python3\n\"\"\"\nDARWIN Remote MCP
+    Server for ChatGPT Connectors and Deep Research\nFixed version with proper MCP
+    protocol implementation\n\"\"\"\n\nimport os\nimport sys\nimport json\nimport
+    asyncio\nimport aiohttp\nimport logging\nfrom typing import Any, Dict, List, Optional\nfrom
+    datetime import datetime\nfrom fastapi import FastAPI, HTTPException, Request\nfrom
+    fastapi.responses import StreamingResponse, JSONResponse\nfrom fastapi.middleware.cors
+    import CORSMiddleware\nimport uvicorn\n\n# MCP SDK\ntry:\n    from mcp.server
+    import Server\n    from mcp.server.stdio import stdio_server\n    from mcp.types
+    import Tool, TextContent\nexcept ImportError:\n    print(\"ERROR: MCP SDK not
+    installed. Install with: pip install mcp\", file=sys.stderr)\n    sys.exit(1)\n\n#
+    Configuration\nDARWIN_API_URL = os.getenv(\"DARWIN_API_URL\", \"http://darwin-core:8090\")\nDARWIN_API_TOKEN
+    = os.getenv(\"DARWIN_API_TOKEN\", \"darwin-gpt-2024-secure-key\")\nSERVER_HOST
+    = os.getenv(\"MCP_SERVER_HOST\", \"0.0.0.0\")\nSERVER_PORT = int(os.getenv(\"MCP_SERVER_PORT\",
+    \"8093\"))\n\n# OAuth Configuration\nOAUTH_CLIENT_ID = os.getenv(\"OAUTH_CLIENT_ID\",
+    \"mcp-chatgpt-client\")\nOAUTH_CLIENT_SECRET = os.getenv(\"OAUTH_CLIENT_SECRET\",
+    \"darwin-mcp-secret-2024\")\nMCP_BASE_URL = os.getenv(\"MCP_BASE_URL\", \"https://mcp.agourakis.med.br\")\n\n#
+    Setup logging\nlogging.basicConfig(level=logging.INFO)\nlogger = logging.getLogger(\"darwin-remote-mcp\")\n\nclass
+    DarwinRemoteMCPServer:\n    \"\"\"DARWIN Remote MCP Server for ChatGPT integration\"\"\"\n
+    \   \n    def __init__(self):\n        self.api_url = DARWIN_API_URL\n        self.api_token
+    = DARWIN_API_TOKEN\n        self.session = None\n        self.server = Server(\"darwin-remote\")\n
+    \       self._setup_tools()\n    \n    def _setup_tools(self):\n        \"\"\"Setup
+    MCP tools for ChatGPT integration\"\"\"\n        \n        @self.server.list_tools()\n
+    \       async def list_tools() -> List[Tool]:\n            \"\"\"List available
+    tools - must include search and fetch for ChatGPT\"\"\"\n            return [\n
+    \               Tool(\n                    name=\"search\",\n                    description=\"Search
+    DARWIN's semantic memory for relevant information. Returns document IDs that can
+    be fetched for full content.\",\n                    inputSchema={\n                        \"type\":
+    \"object\",\n                        \"properties\": {\n                            \"query\":
+    {\n                                \"type\": \"string\",\n                                \"description\":
+    \"Search query to find relevant documents in DARWIN's knowledge base\"\n                            }\n
+    \                       },\n                        \"required\": [\"query\"]\n
+    \                   }\n                ),\n                Tool(\n                    name=\"fetch\",\n
+    \                   description=\"Fetch the full content of a document by its
+    ID. Use this to get complete document content after searching.\",\n                    inputSchema={\n
+    \                       \"type\": \"object\",\n                        \"properties\":
+    {\n                            \"id\": {\n                                \"type\":
+    \"string\",\n                                \"description\": \"Unique identifier
+    of the document to fetch\"\n                            }\n                        },\n
+    \                       \"required\": [\"id\"]\n                    }\n                )\n
+    \           ]\n        \n        @self.server.call_tool()\n        async def call_tool(name:
+    str, arguments: Dict[str, Any]) -> List[TextContent]:\n            \"\"\"Handle
+    tool calls\"\"\"\n            try:\n                if name == \"search\":\n                    return
+    await self._search_tool(arguments)\n                elif name == \"fetch\":\n
+    \                   return await self._fetch_tool(arguments)\n                else:\n
+    \                   raise ValueError(f\"Unknown tool: {name}\")\n            except
+    Exception as e:\n                logger.error(f\"Error in tool {name}: {e}\")\n
+    \               return [TextContent(\n                    type=\"text\",\n                    text=json.dumps({\"error\":
+    str(e)})\n                )]\n    \n    async def get_session(self):\n        \"\"\"Get
+    aiohttp session\"\"\"\n        if self.session is None:\n            headers =
+    {\n                \"Authorization\": f\"Bearer {self.api_token}\",\n                \"Content-Type\":
+    \"application/json\"\n            }\n            self.session = aiohttp.ClientSession(headers=headers)\n
+    \       return self.session\n    \n    async def _search_tool(self, arguments:
+    Dict[str, Any]) -> List[TextContent]:\n        \"\"\"Search tool implementation\"\"\"\n
+    \       query = arguments.get(\"query\", \"\")\n        if not query:\n            return
+    [TextContent(type=\"text\", text=json.dumps({\"results\": []}))]\n        \n        try:\n
+    \           session = await self.get_session()\n            \n            # Search
+    DARWIN semantic memory\n            payload = {\n                \"query\": query,\n
+    \               \"top_k\": 10,\n                \"include_metadata\": True\n            }\n
+    \           \n            async with session.post(f\"{self.api_url}/api/v1/memory/search\",
+    json=payload) as response:\n                if response.status == 200:\n                    data
+    = await response.json()\n                    results = data.get(\"results\", [])\n
+    \                   \n                    # Transform to ChatGPT expected format\n
+    \                   formatted_results = []\n                    for i, result
+    in enumerate(results):\n                        formatted_results.append({\n                            \"id\":
+    result.get(\"conversation_id\", f\"darwin-doc-{i}\"),\n                            \"title\":
+    result.get(\"title\", f\"DARWIN Memory - {query[:50]}...\"),\n                            \"url\":
+    f\"{self.api_url}/memory/{result.get('conversation_id', 'unknown')}\"\n                        })\n
+    \                   \n                    return [TextContent(\n                        type=\"text\",\n
+    \                       text=json.dumps({\"results\": formatted_results})\n                    )]\n
+    \               else:\n                    error_text = await response.text()\n
+    \                   logger.error(f\"Search API error: {response.status} - {error_text}\")\n
+    \                   return [TextContent(type=\"text\", text=json.dumps({\"results\":
+    []}))]\n        \n        except Exception as e:\n            logger.error(f\"Search
+    error: {e}\")\n            return [TextContent(type=\"text\", text=json.dumps({\"results\":
+    []}))]\n    \n    async def _fetch_tool(self, arguments: Dict[str, Any]) -> List[TextContent]:\n
+    \       \"\"\"Fetch tool implementation\"\"\"\n        doc_id = arguments.get(\"id\",
+    \"\")\n        if not doc_id:\n            return [TextContent(\n                type=\"text\",\n
+    \               text=json.dumps({\"error\": \"Missing document ID\"})\n            )]\n
+    \       \n        try:\n            session = await self.get_session()\n            \n
+    \           # Search for the specific document\n            search_payload = {\n
+    \               \"query\": doc_id,\n                \"top_k\": 1,\n                \"include_metadata\":
+    True\n            }\n            \n            async with session.post(f\"{self.api_url}/api/v1/memory/search\",
+    json=search_payload) as response:\n                if response.status == 200:\n
+    \                   data = await response.json()\n                    results
+    = data.get(\"results\", [])\n                    \n                    if results:\n
+    \                       result = results[0]\n                        document
+    = {\n                            \"id\": doc_id,\n                            \"title\":
+    result.get(\"title\", \"DARWIN Memory Document\"),\n                            \"text\":
+    result.get(\"content\", \"No content available\"),\n                            \"url\":
+    f\"{self.api_url}/memory/{doc_id}\",\n                            \"metadata\":
+    {\n                                \"domain\": result.get(\"domain\", \"general\"),\n
+    \                               \"tags\": result.get(\"tags\", []),\n                                \"created_at\":
+    result.get(\"created_at\", \"\"),\n                                \"score\":
+    result.get(\"score\", 0.0),\n                                \"source\": \"darwin_semantic_memory\"\n
+    \                           }\n                        }\n                        \n
+    \                       return [TextContent(\n                            type=\"text\",\n
+    \                           text=json.dumps(document)\n                        )]\n
+    \                   else:\n                        return [TextContent(\n                            type=\"text\",\n
+    \                           text=json.dumps({\n                                \"id\":
+    doc_id,\n                                \"title\": \"Document Not Found\",\n
+    \                               \"text\": f\"Could not find document with ID:
+    {doc_id}\",\n                                \"url\": f\"{self.api_url}/memory/{doc_id}\",\n
+    \                               \"metadata\": {\"error\": \"not_found\"}\n                            })\n
+    \                       )]\n                else:\n                    error_text
+    = await response.text()\n                    logger.error(f\"Fetch API error:
+    {response.status} - {error_text}\")\n                    return [TextContent(\n
+    \                       type=\"text\",\n                        text=json.dumps({\"error\":
+    f\"API error: {response.status}\"})\n                    )]\n        \n        except
+    Exception as e:\n            logger.error(f\"Fetch error: {e}\")\n            return
+    [TextContent(\n                type=\"text\",\n                text=json.dumps({\"error\":
+    str(e)})\n            )]\n\n# Global server instance\nmcp_server = DarwinRemoteMCPServer()\n\n#
+    Create FastAPI app\napp = FastAPI(\n    title=\"DARWIN Remote MCP Server\",\n
+    \   description=\"MCP Server for ChatGPT Connectors and Deep Research\",\n    version=\"1.0.0\"\n)\n\n#
+    CORS middleware\napp.add_middleware(\n    CORSMiddleware,\n    allow_origins=[\"*\"],\n
+    \   allow_credentials=True,\n    allow_methods=[\"*\"],\n    allow_headers=[\"*\"],\n)\n\n@app.get(\"/health\")\nasync
+    def health_check():\n    \"\"\"Health check endpoint\"\"\"\n    try:\n        #
+    Test connection to DARWIN Core\n        session = await mcp_server.get_session()\n
+    \       async with session.get(f\"{DARWIN_API_URL}/api/v1/health\") as response:\n
+    \           darwin_status = \"connected\" if response.status == 200 else \"disconnected\"\n
+    \   except:\n        darwin_status = \"disconnected\"\n    \n    return {\n        \"status\":
+    \"healthy\",\n        \"service\": \"DARWIN Remote MCP Server\",\n        \"version\":
+    \"1.0.0\",\n        \"timestamp\": datetime.now().isoformat(),\n        \"darwin_core\":
+    darwin_status,\n        \"mcp_tools\": [\"search\", \"fetch\"]\n    }\n\n# ============================================================================\n#
+    OAuth 2.0 Endpoints for ChatGPT Integration\n# ============================================================================\n\n@app.get(\"/.well-known/oauth-authorization-server\")\nasync
+    def oauth_authorization_server():\n    \"\"\"OAuth 2.0 Authorization Server Metadata
+    (RFC 8414)\"\"\"\n    return {\n        \"issuer\": MCP_BASE_URL,\n        \"authorization_endpoint\":
+    f\"{MCP_BASE_URL}/oauth/authorize\",\n        \"token_endpoint\": f\"{MCP_BASE_URL}/oauth/token\",\n
+    \       \"token_endpoint_auth_methods_supported\": [\"client_secret_post\", \"client_secret_basic\"],\n
+    \       \"grant_types_supported\": [\"authorization_code\", \"client_credentials\"],\n
+    \       \"response_types_supported\": [\"code\", \"token\"],\n        \"scopes_supported\":
+    [\"read\", \"write\", \"mcp:search\", \"mcp:fetch\"],\n        \"code_challenge_methods_supported\":
+    [\"S256\", \"plain\"]\n    }\n\n@app.get(\"/.well-known/openid-configuration\")\nasync
+    def openid_configuration():\n    \"\"\"OpenID Connect Discovery\"\"\"\n    return
+    {\n        \"issuer\": MCP_BASE_URL,\n        \"authorization_endpoint\": f\"{MCP_BASE_URL}/oauth/authorize\",\n
+    \       \"token_endpoint\": f\"{MCP_BASE_URL}/oauth/token\",\n        \"userinfo_endpoint\":
+    f\"{MCP_BASE_URL}/oauth/userinfo\",\n        \"jwks_uri\": f\"{MCP_BASE_URL}/.well-known/jwks.json\",\n
+    \       \"scopes_supported\": [\"openid\", \"profile\", \"email\", \"read\", \"write\"],\n
+    \       \"response_types_supported\": [\"code\", \"token\", \"id_token\"],\n        \"grant_types_supported\":
+    [\"authorization_code\", \"client_credentials\"],\n        \"subject_types_supported\":
+    [\"public\"],\n        \"id_token_signing_alg_values_supported\": [\"RS256\"]\n
+    \   }\n\n@app.post(\"/oauth/token\")\nasync def oauth_token(request: Request):\n
+    \   \"\"\"OAuth 2.0 Token Endpoint\"\"\"\n    try:\n        # Parse form data\n
+    \       form_data = await request.form()\n        grant_type = form_data.get(\"grant_type\")\n
+    \       client_id = form_data.get(\"client_id\")\n        client_secret = form_data.get(\"client_secret\")\n
+    \       \n        logger.info(f\"Token request: grant_type={grant_type}, client_id={client_id}\")\n
+    \       \n        # Validate client credentials\n        if client_id != OAUTH_CLIENT_ID
+    or client_secret != OAUTH_CLIENT_SECRET:\n            logger.error(f\"Invalid
+    client credentials: {client_id}\")\n            raise HTTPException(\n                status_code=401,\n
+    \               detail=\"invalid_client\"\n            )\n        \n        if
+    grant_type == \"authorization_code\":\n            code = form_data.get(\"code\")\n
+    \           redirect_uri = form_data.get(\"redirect_uri\")\n            \n            #
+    For simplicity, accept any valid code for now\n            # In production, validate
+    against stored authorization codes\n            if not code:\n                raise
+    HTTPException(status_code=400, detail=\"invalid_grant\")\n            \n            return
+    {\n                \"access_token\": OAUTH_CLIENT_SECRET,  # Use client secret
+    as token\n                \"token_type\": \"Bearer\",\n                \"expires_in\":
+    3600,\n                \"scope\": \"read write mcp:search mcp:fetch\",\n                \"refresh_token\":
+    f\"refresh_{code[:16]}\"\n            }\n        \n        elif grant_type ==
+    \"client_credentials\":\n            return {\n                \"access_token\":
+    OAUTH_CLIENT_SECRET,\n                \"token_type\": \"Bearer\",\n                \"expires_in\":
+    86400,  # 24 hours\n                \"scope\": \"read write mcp:search mcp:fetch\"\n
+    \           }\n        \n        else:\n            raise HTTPException(\n                status_code=400,\n
+    \               detail=f\"unsupported_grant_type: {grant_type}\"\n            )\n
+    \   \n    except HTTPException:\n        raise\n    except Exception as e:\n        logger.error(f\"Token
+    endpoint error: {e}\")\n        raise HTTPException(status_code=500, detail=str(e))\n\n@app.get(\"/oauth/authorize\")\nasync
+    def oauth_authorize(\n    response_type: str,\n    client_id: str,\n    redirect_uri:
+    str,\n    scope: str = \"read write\",\n    state: str = None,\n    code_challenge:
+    str = None,\n    code_challenge_method: str = None\n):\n    \"\"\"OAuth 2.0 Authorization
+    Endpoint\"\"\"\n    # Validate client\n    if client_id != OAUTH_CLIENT_ID:\n
+    \       raise HTTPException(status_code=400, detail=\"invalid_client_id\")\n    \n
+    \   # For MCP server, auto-approve (no user interaction needed for machine-to-machine)\n
+    \   # Generate authorization code\n    import hashlib\n    import time\n    auth_code
+    = hashlib.sha256(f\"{client_id}:{time.time()}\".encode()).hexdigest()[:32]\n    \n
+    \   # Build redirect URL\n    from urllib.parse import urlencode\n    params =
+    {\n        \"code\": auth_code,\n        \"state\": state\n    }\n    redirect_url
+    = f\"{redirect_uri}?{urlencode({k: v for k, v in params.items() if v})}\"\n    \n
+    \   from fastapi.responses import RedirectResponse\n    return RedirectResponse(url=redirect_url)\n\n@app.get(\"/oauth/userinfo\")\nasync
+    def oauth_userinfo(request: Request):\n    \"\"\"OAuth 2.0 UserInfo Endpoint\"\"\"\n
+    \   # Validate token from Authorization header\n    auth_header = request.headers.get(\"Authorization\",
+    \"\")\n    if not auth_header.startswith(\"Bearer \"):\n        raise HTTPException(status_code=401,
+    detail=\"unauthorized\")\n    \n    token = auth_header.replace(\"Bearer \", \"\")\n
+    \   if token != OAUTH_CLIENT_SECRET:\n        raise HTTPException(status_code=401,
+    detail=\"invalid_token\")\n    \n    return {\n        \"sub\": \"darwin-mcp-server\",\n
+    \       \"name\": \"DARWIN MCP Server\",\n        \"email\": \"mcp@agourakis.med.br\",\n
+    \       \"preferred_username\": \"darwin-mcp\"\n    }\n\n# ============================================================================\n#
+    MCP Tool Endpoints\n# ============================================================================\n\n@app.get(\"/tools\")\nasync
+    def list_tools():\n    \"\"\"List available MCP tools\"\"\"\n    return {\n        \"tools\":
+    [\n            {\n                \"name\": \"search\",\n                \"description\":
+    \"Search DARWIN's semantic memory for relevant information\",\n                \"input_schema\":
+    {\n                    \"type\": \"object\",\n                    \"properties\":
+    {\n                        \"query\": {\"type\": \"string\", \"description\":
+    \"Search query\"}\n                    },\n                    \"required\": [\"query\"]\n
+    \               }\n            },\n            {\n                \"name\": \"fetch\",\n
+    \               \"description\": \"Fetch the full content of a document by its
+    ID\",\n                \"input_schema\": {\n                    \"type\": \"object\",\n
+    \                   \"properties\": {\n                        \"id\": {\"type\":
+    \"string\", \"description\": \"Document ID\"}\n                    },\n                    \"required\":
+    [\"id\"]\n                }\n            }\n        ]\n    }\n\n@app.post(\"/call-tool\")\nasync
+    def call_tool(request: Request):\n    \"\"\"Call MCP tool endpoint for testing\"\"\"\n
+    \   try:\n        body = await request.json()\n        tool_name = body.get(\"name\")\n
+    \       arguments = body.get(\"arguments\", {})\n        \n        if tool_name
+    not in [\"search\", \"fetch\"]:\n            raise HTTPException(status_code=400,
+    detail=f\"Unknown tool: {tool_name}\")\n        \n        result = await mcp_server.server._call_tool_handler(tool_name,
+    arguments)\n        return {\"result\": result}\n    except Exception as e:\n
+    \       raise HTTPException(status_code=500, detail=str(e))\n\n@app.get(\"/sse/\")\nasync
+    def sse_endpoint():\n    \"\"\"SSE endpoint for MCP server\"\"\"\n    async def
+    event_stream():\n        try:\n            # Send initial connection message\n
+    \           yield f\"data: {json.dumps({'status': 'connected', 'service': 'DARWIN
+    Remote MCP Server', 'tools': ['search', 'fetch']})}\\n\\n\"\n            \n            #
+    Keep connection alive and handle MCP protocol\n            import asyncio\n            import
+    time\n            heartbeat_interval = 30\n            last_heartbeat = time.time()\n
+    \           \n            while True:\n                await asyncio.sleep(1)\n
+    \               \n                # Send heartbeat\n                if time.time()
+    - last_heartbeat > heartbeat_interval:\n                    yield f\"data: {json.dumps({'type':
+    'heartbeat', 'timestamp': datetime.now().isoformat()})}\\n\\n\"\n                    last_heartbeat
+    = time.time()\n                    \n        except Exception as e:\n            logger.error(f\"SSE
+    server error: {e}\")\n            yield f\"data: {json.dumps({'error': str(e)})}\\n\\n\"\n
+    \   \n    return StreamingResponse(\n        event_stream(),\n        media_type=\"text/event-stream\",\n
+    \       headers={\n            \"Cache-Control\": \"no-cache\",\n            \"Connection\":
+    \"keep-alive\",\n            \"Access-Control-Allow-Origin\": \"*\",\n            \"Access-Control-Allow-Headers\":
+    \"Cache-Control\",\n            \"X-Accel-Buffering\": \"no\"\n        }\n    )\n\nasync
+    def run_server():\n    \"\"\"Run the server\"\"\"\n    logger.info(f\"Starting
+    DARWIN Remote MCP Server on {SERVER_HOST}:{SERVER_PORT}\")\n    logger.info(f\"DARWIN
+    API URL: {DARWIN_API_URL}\")\n    \n    config = uvicorn.Config(\n        app,\n
+    \       host=SERVER_HOST,\n        port=SERVER_PORT,\n        log_level=\"info\"\n
+    \   )\n    server = uvicorn.Server(config)\n    await server.serve()\n\nif __name__
+    == \"__main__\":\n    import time\n    asyncio.run(run_server())\n"
+kind: ConfigMap
+metadata:
+  creationTimestamp: null
+  name: darwin-remote-mcp-server-code
+  namespace: darwin

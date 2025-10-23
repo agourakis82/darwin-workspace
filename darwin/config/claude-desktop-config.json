@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "darwin-memory": {
+      "command": "node",
+      "args": [
+        "/home/agourakis82/workspace/kec-biomaterials-scaffolds/darwin/config/mcp/mcp-server.js"
+      ],
+      "env": {
+        "DARWIN_API_URL": "https://darwin-backend-862291807500.us-central1.run.app",
+        "DARWIN_API_TOKEN": "darwin_MCP_2025_PERMANENT_TOKEN_FOR_CLAUDE",
+        "DEBUG": "false",
+        "LOG_LEVEL": "info"
+      }
+    }
+  }
+}

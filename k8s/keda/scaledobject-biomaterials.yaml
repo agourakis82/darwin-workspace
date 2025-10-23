@@ -1,0 +1,41 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: biomaterials-consumer-scaler
+  namespace: darwin
+  labels:
+    app: darwin-plugin-biomaterials
+spec:
+  scaleTargetRef:
+    name: darwin-plugin-biomaterials
+  pollingInterval: 15  # Check every 15s
+  cooldownPeriod:  300  # Wait 5min before scaling down
+  minReplicaCount: 1
+  maxReplicaCount: 3  # Max 3 GPUs
+  
+  triggers:
+  - type: pulsar
+    metadata:
+      adminURL: http://pulsar-proxy.darwin.svc.cluster.local:8080
+      topic: persistent://darwin/default/continuous-learning-events
+      subscription: biomaterials-sub
+      lagThreshold: "500"  # Scale when lag > 500 msgs
+      activationLagThreshold: "100"  # Activate when lag > 100
+      
+  # GPU availability gate
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 300
+          policies:
+          - type: Pods
+            value: 1
+            periodSeconds: 60
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies:
+          - type: Pods
+            value: 1
+            periodSeconds: 30
+

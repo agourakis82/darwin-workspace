@@ -1,0 +1,151 @@
+openapi: 3.1.0
+info:
+  title: DARWIN Research Assistant API
+  description: Advanced AI research platform with semantic memory, scientific analysis, and knowledge discovery
+  version: 1.0.0
+servers:
+  - url: https://api.agourakis.med.br
+    description: DARWIN Production API via Cloudflare Tunnel
+
+paths:
+  /health:
+    get:
+      operationId: checkHealth
+      summary: Check DARWIN system health
+      description: Verify all DARWIN components are operational
+      responses:
+        '200':
+          description: System status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  service:
+                    type: string
+                  version:
+                    type: string
+
+  /api/v1/mcp/search:
+    get:
+      operationId: searchMemory
+      summary: Search semantic memory
+      description: Search past conversations using semantic similarity
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Search query
+          example: neural scaffolds
+        - name: top_k
+          in: query
+          schema:
+            type: integer
+            default: 10
+          description: Number of results
+        - name: domain
+          in: query
+          schema:
+            type: string
+          description: Filter by domain
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  query:
+                    type: string
+                  results:
+                    type: array
+                    items:
+                      type: object
+                  total_count:
+                    type: integer
+
+  /api/v1/mcp/save:
+    post:
+      operationId: saveMemory
+      summary: Save conversation to memory
+      description: Store conversation for future retrieval
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+                - content
+              properties:
+                title:
+                  type: string
+                  example: Neural Scaffolds Research
+                content:
+                  type: string
+                domain:
+                  type: string
+                  default: general
+                  enum:
+                    - biomaterials
+                    - neuroscience
+                    - quantum
+                    - medicine
+                    - general
+                tags:
+                  type: array
+                  items:
+                    type: string
+                platform:
+                  type: string
+                  default: chatgpt
+      responses:
+        '200':
+          description: Saved successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  title:
+                    type: string
+                  message:
+                    type: string
+
+  /api/v1/mcp/conversations:
+    get:
+      operationId: listMemory
+      summary: List recent conversations
+      description: Retrieve recent conversations from memory
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: domain
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of conversations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  conversations:
+                    type: array
+                    items:
+                      type: object
+                  total_count:
+                    type: integer

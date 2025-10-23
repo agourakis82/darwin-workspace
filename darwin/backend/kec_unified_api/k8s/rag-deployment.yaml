@@ -1,0 +1,305 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: darwin-rag
+
+---
+# ConfigMap para configuração do RAG
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rag-config
+  namespace: darwin-rag
+data:
+  OLLAMA_URL: "http://ollama-service:11434"
+  QDRANT_URL: "qdrant-service"
+  QDRANT_PORT: "6333"
+  GENERATION_MODEL: "qwen2.5-coder:7b"
+  EMBEDDING_MODEL: "nomic-ai/nomic-embed-text-v1.5"
+  ENABLE_AGENTIC_RAG: "true"
+  ENABLE_GRAPH_RAG: "true"
+  ENABLE_HIPPO_RAG: "true"
+  ENABLE_R4: "true"
+  ENABLE_MULTIMODAL: "true"
+  ENABLE_RAGCACHE: "true"
+
+---
+# Qdrant Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qdrant
+  namespace: darwin-rag
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: qdrant
+  template:
+    metadata:
+      labels:
+        app: qdrant
+    spec:
+      containers:
+      - name: qdrant
+        image: qdrant/qdrant:latest
+        ports:
+        - containerPort: 6333
+          name: http
+        - containerPort: 6334
+          name: grpc
+        volumeMounts:
+        - name: qdrant-storage
+          mountPath: /qdrant/storage
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "1000m"
+          limits:
+            memory: "4Gi"
+            cpu: "2000m"
+      volumes:
+      - name: qdrant-storage
+        persistentVolumeClaim:
+          claimName: qdrant-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qdrant-service
+  namespace: darwin-rag
+spec:
+  selector:
+    app: qdrant
+  ports:
+  - name: http
+    port: 6333
+    targetPort: 6333
+  - name: grpc
+    port: 6334
+    targetPort: 6334
+  type: ClusterIP
+
+---
+# PVC for Qdrant
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qdrant-pvc
+  namespace: darwin-rag
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+
+---
+# Ollama Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama
+  namespace: darwin-rag
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ollama
+  template:
+    metadata:
+      labels:
+        app: ollama
+    spec:
+      containers:
+      - name: ollama
+        image: ollama/ollama:latest
+        ports:
+        - containerPort: 11434
+          name: http
+        volumeMounts:
+        - name: ollama-models
+          mountPath: /root/.ollama
+        resources:
+          requests:
+            memory: "8Gi"
+            cpu: "4000m"
+          limits:
+            memory: "16Gi"
+            cpu: "8000m"
+            nvidia.com/gpu: "1"  # Se tiver GPU
+        env:
+        - name: OLLAMA_HOST
+          value: "0.0.0.0:11434"
+      volumes:
+      - name: ollama-models
+        persistentVolumeClaim:
+          claimName: ollama-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama-service
+  namespace: darwin-rag
+spec:
+  selector:
+    app: ollama
+  ports:
+  - name: http
+    port: 11434
+    targetPort: 11434
+  type: ClusterIP
+
+---
+# PVC for Ollama
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ollama-pvc
+  namespace: darwin-rag
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Gi  # Modelos são grandes
+
+---
+# Darwin RAG API Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: darwin-rag-api
+  namespace: darwin-rag
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: darwin-rag-api
+  template:
+    metadata:
+      labels:
+        app: darwin-rag-api
+    spec:
+      containers:
+      - name: darwin-rag-api
+        image: darwin-rag:latest
+        imagePullPolicy: Never  # Para build local
+        ports:
+        - containerPort: 8091
+          name: http
+        env:
+        - name: PORT
+          value: "8091"
+        - name: OLLAMA_URL
+          valueFrom:
+            configMapKeyRef:
+              name: rag-config
+              key: OLLAMA_URL
+        - name: QDRANT_URL
+          valueFrom:
+            configMapKeyRef:
+              name: rag-config
+              key: QDRANT_URL
+        - name: QDRANT_PORT
+          valueFrom:
+            configMapKeyRef:
+              name: rag-config
+              key: QDRANT_PORT
+        - name: PYTHONPATH
+          value: "/app"
+        volumeMounts:
+        - name: cache
+          mountPath: /root/.cache/darwin
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "500m"
+          limits:
+            memory: "4Gi"
+            cpu: "2000m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8091
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8091
+          initialDelaySeconds: 10
+          periodSeconds: 5
+      volumes:
+      - name: cache
+        emptyDir: {}
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: darwin-rag-service
+  namespace: darwin-rag
+spec:
+  selector:
+    app: darwin-rag-api
+  ports:
+  - name: http
+    port: 8091
+    targetPort: 8091
+  type: LoadBalancer  # Ou NodePort se preferir
+
+---
+# Ingress (opcional)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: darwin-rag-ingress
+  namespace: darwin-rag
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  rules:
+  - host: darwin-rag.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: darwin-rag-service
+            port:
+              number: 8091
+
+# ---
+# # HorizontalPodAutoscaler DISABLED - Insufficient cluster CPU
+# # HorizontalPodAutoscaler para escalar baseado em uso
+# apiVersion: autoscaling/v2
+# kind: HorizontalPodAutoscaler
+# metadata:
+#   name: darwin-rag-hpa
+#   namespace: darwin-rag
+# spec:
+#   scaleTargetRef:
+#     apiVersion: apps/v1
+#     kind: Deployment
+#     name: darwin-rag-api
+#   minReplicas: 2
+#   maxReplicas: 10
+#   metrics:
+#   - type: Resource
+#     resource:
+#       name: cpu
+#       target:
+#         type: Utilization
+#         averageUtilization: 70
+#   - type: Resource
+#     resource:
+#       name: memory
+#       target:
+#         type: Utilization
+#         averageUtilization: 80
+

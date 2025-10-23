@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DARWIN 2.0 - Web Interface</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header p { opacity: 0.9; }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 768px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card h2::before {
+            content: "💾";
+            font-size: 1.5em;
+        }
+        .card:nth-child(2) h2::before { content: "🔍"; }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .results {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-top: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .results h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        .result-item {
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .result-item h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .result-meta {
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        .result-content {
+            color: #444;
+            line-height: 1.6;
+        }
+        .success {
+            background: #d4edda;
+            border-left-color: #28a745;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .error {
+            background: #f8d7da;
+            border-left-color: #dc3545;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+        }
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .tags-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        .tag {
+            background: #667eea;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 DARWIN 2.0</h1>
+            <p>Semantic Memory Interface</p>
+        </div>
+
+        <div class="main-grid">
+            <!-- Save Memory -->
+            <div class="card">
+                <h2>Save Memory</h2>
+                <form id="saveForm">
+                    <div class="form-group">
+                        <label>Title *</label>
+                        <input type="text" id="saveTitle" placeholder="Ex: Research Note - PCL Scaffold" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Content *</label>
+                        <textarea id="saveContent" placeholder="Enter your notes, research findings, or any information you want to remember..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Domain</label>
+                        <select id="saveDomain">
+                            <option value="general">General</option>
+                            <option value="biomaterials">Biomaterials</option>
+                            <option value="chemistry">Chemistry</option>
+                            <option value="medicine">Medicine</option>
+                            <option value="pharmacology">Pharmacology</option>
+                            <option value="mathematics">Mathematics</option>
+                            <option value="physics">Physics</option>
+                            <option value="quantum">Quantum</option>
+                            <option value="philosophy">Philosophy</option>
+                            <option value="infrastructure">Infrastructure</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tags (comma-separated)</label>
+                        <input type="text" id="saveTags" placeholder="research, important, scaffold">
+                    </div>
+                    <button type="submit">💾 Save Memory</button>
+                </form>
+                <div id="saveResult"></div>
+            </div>
+
+            <!-- Search Memory -->
+            <div class="card">
+                <h2>Search Memory</h2>
+                <form id="searchForm">
+                    <div class="form-group">
+                        <label>Search Query *</label>
+                        <input type="text" id="searchQuery" placeholder="Ex: PCL scaffold porosity KEC" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Results</label>
+                        <input type="number" id="searchTopK" value="5" min="1" max="20">
+                    </div>
+                    <div class="form-group">
+                        <label>Filter by Domain (optional)</label>
+                        <select id="searchDomain">
+                            <option value="">All Domains</option>
+                            <option value="general">General</option>
+                            <option value="biomaterials">Biomaterials</option>
+                            <option value="chemistry">Chemistry</option>
+                            <option value="medicine">Medicine</option>
+                            <option value="pharmacology">Pharmacology</option>
+                            <option value="mathematics">Mathematics</option>
+                            <option value="physics">Physics</option>
+                            <option value="quantum">Quantum</option>
+                            <option value="philosophy">Philosophy</option>
+                            <option value="infrastructure">Infrastructure</option>
+                        </select>
+                    </div>
+                    <button type="submit">🔍 Search</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Search Results -->
+        <div class="results" id="searchResults" style="display: none;">
+            <h2>Search Results</h2>
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Auto-detect API URL - works both locally and via tunnel
+        const API_URL = window.location.origin + '/api/v1';
+
+        // Save Memory
+        document.getElementById('saveForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const resultDiv = document.getElementById('saveResult');
+            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div>Saving...</div>';
+
+            const payload = {
+                title: document.getElementById('saveTitle').value,
+                content: document.getElementById('saveContent').value,
+                domain: document.getElementById('saveDomain').value,
+                platform: 'web_interface',
+                tags: document.getElementById('saveTags').value.split(',').map(t => t.trim()).filter(t => t)
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/memory/save`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',  // Include cookies for authentication
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            ✅ <strong>Memory saved successfully!</strong><br>
+                            ID: ${data.conversation_id}<br>
+                            Stored at: ${data.stored_at}
+                        </div>
+                    `;
+                    // Clear form
+                    document.getElementById('saveForm').reset();
+                } else {
+                    resultDiv.innerHTML = `<div class="error">❌ Error: ${data.detail || 'Failed to save'}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">❌ Connection error: ${error.message}<br><br>Make sure port-forward is running:<br><code>kubectl port-forward -n darwin svc/darwin-core 8090:8090</code></div>`;
+            }
+        });
+
+        // Search Memory
+        document.getElementById('searchForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const resultsDiv = document.getElementById('searchResults');
+            const contentDiv = document.getElementById('resultsContent');
+            
+            resultsDiv.style.display = 'block';
+            contentDiv.innerHTML = '<div class="loading"><div class="spinner"></div>Searching...</div>';
+
+            const payload = {
+                query: document.getElementById('searchQuery').value,
+                top_k: parseInt(document.getElementById('searchTopK').value)
+            };
+
+            const domain = document.getElementById('searchDomain').value;
+            if (domain) payload.domain = domain;
+
+            try {
+                const response = await fetch(`${API_URL}/memory/search`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',  // Include cookies for authentication
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    if (data.total_results === 0) {
+                        contentDiv.innerHTML = '<p style="text-align: center; color: #666;">No results found. Try different keywords.</p>';
+                    } else {
+                        let html = `<p style="margin-bottom: 15px; color: #667eea; font-weight: 600;">Found ${data.total_results} result(s)</p>`;
+                        
+                        data.results.forEach((result, index) => {
+                            html += `
+                                <div class="result-item">
+                                    <h3>${index + 1}. ${result.title}</h3>
+                                    <div class="result-meta">
+                                        Domain: ${result.domain} | 
+                                        Score: ${result.score.toFixed(3)} | 
+                                        Tags: ${result.tags.join(', ') || 'none'}
+                                    </div>
+                                    <div class="result-content">${result.content}</div>
+                                </div>
+                            `;
+                        });
+                        
+                        contentDiv.innerHTML = html;
+                    }
+                } else {
+                    contentDiv.innerHTML = `<div class="error">❌ Error: ${data.detail || data.message || 'Search failed'}</div>`;
+                }
+            } catch (error) {
+                contentDiv.innerHTML = `<div class="error">❌ Connection error: ${error.message}<br><br>Make sure port-forward is running:<br><code>kubectl port-forward -n darwin svc/darwin-core 8090:8090</code></div>`;
+            }
+        });
+
+        // Check health on load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                if (response.ok) {
+                    console.log('✅ DARWIN API connected');
+                }
+            } catch (error) {
+                console.warn('⚠️ DARWIN API not reachable. Start port-forward: kubectl port-forward -n darwin svc/darwin-core 8090:8090');
+            }
+        });
+    </script>
+</body>
+</html>
+

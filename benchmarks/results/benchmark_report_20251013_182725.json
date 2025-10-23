@@ -1,0 +1,85 @@
+{
+  "benchmark_suite": "DARWIN Scientific Validation",
+  "version": "1.0.0",
+  "timestamp": "2025-10-13T18:27:25.079448",
+  "duration_seconds": 5.759048,
+  "summary": {
+    "total_benchmarks": 2,
+    "completed_benchmarks": 2,
+    "failed_benchmarks": 0,
+    "total_tests": 6,
+    "passed_tests": 4,
+    "failed_tests": 2,
+    "overall_pass_rate": 66.66666666666666
+  },
+  "benchmarks": {
+    "biomaterials": {
+      "total_tests": 3,
+      "passed_tests": 1,
+      "failed_tests": 2,
+      "pass_rate": 33.33333333333333,
+      "results": [
+        {
+          "test": "KEC Calculation Validation",
+          "passed": false,
+          "p_value": 5.2316356667723234e-05,
+          "effect_size": -0.4869230393206072,
+          "notes": "KEC calculations validated against literature ranges and reference values"
+        },
+        {
+          "test": "Percolation & Mechanical Properties",
+          "passed": "True",
+          "p_value": 3.8312650024838694e-57,
+          "effect_size": null,
+          "notes": "Validated against Gibson-Ashby model for cellular solids"
+        },
+        {
+          "test": "Mechanical Properties Prediction",
+          "passed": "False",
+          "p_value": 7.71696928681862e-63,
+          "effect_size": null,
+          "notes": "Validated against literature ranges for scaffold mechanical properties"
+        }
+      ],
+      "duration_seconds": 1.436715,
+      "completed_at": "2025-10-13T18:27:20.757983"
+    },
+    "chemistry": {
+      "total_tests": 3,
+      "passed_tests": 3,
+      "failed_tests": 0,
+      "pass_rate": 100.0,
+      "results": [
+        {
+          "test": "ADMET Prediction Validation",
+          "passed": "True",
+          "p_value": 2.7250349473230063e-26,
+          "notes": "Validated against Lipinski's Ro5 and ChEMBL bioactivity data"
+        },
+        {
+          "test": "Molecular Properties Calculation",
+          "passed": "True",
+          "p_value": 1.43373968559195e-76,
+          "notes": "Validated against PubChem reference calculations"
+        },
+        {
+          "test": "DDI Prediction Validation",
+          "passed": "True",
+          "p_value": 3.640109818472645e-14,
+          "notes": "Validated against DrugBank drug-drug interaction data"
+        }
+      ],
+      "duration_seconds": 4.321001,
+      "completed_at": "2025-10-13T18:27:25.079396"
+    }
+  },
+  "validation_level": "Q1/Nature - Statistical rigor with confidence intervals",
+  "data_sources": "Real public datasets (PubChem, ChEMBL, etc.)",
+  "acceptance_criteria": {
+    "regression": "R\u00b2 > 0.85, RMSE < 5%",
+    "classification": "Accuracy > 80%, AUC > 0.85",
+    "confidence_intervals": "95% CI calculated for all metrics",
+    "effect_sizes": "Cohen's d, Cram\u00e9r's V calculated",
+    "power_analysis": "Statistical power > 0.80"
+  }
+}
