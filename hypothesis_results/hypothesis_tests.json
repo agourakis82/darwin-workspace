@@ -1,0 +1,32 @@
+{
+  "H1": {
+    "x_name": "H_spectral",
+    "y_name": "Infiltration (mm)",
+    "n": 37,
+    "pearson_r": -0.21414717866559266,
+    "pearson_p": 0.20311631936559732,
+    "spearman_rho": -0.27045293622646044,
+    "spearman_p": 0.10545373976361909,
+    "significant": false
+  },
+  "H2": {
+    "x_name": "d_perc (\u03bcm)",
+    "y_name": "BV/TV (%)",
+    "n": 37,
+    "pearson_r": null,
+    "pearson_p": null,
+    "spearman_rho": null,
+    "spearman_p": null,
+    "significant": false
+  },
+  "H3": {
+    "x_name": "sigma (small-world)",
+    "y_name": "Vessel density (/mm\u00b2)",
+    "n": 37,
+    "pearson_r": -0.3705316189134986,
+    "pearson_p": 0.023975062334356177,
+    "spearman_rho": -0.31298162638441684,
+    "spearman_p": 0.05927529038216924,
+    "significant": true
+  }
+}
