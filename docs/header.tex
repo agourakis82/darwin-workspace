@@ -1,0 +1,95 @@
+% Cabeçalhos e rodapés profissionais
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\usepackage{mdframed}
+\usepackage{enumitem}
+
+% Configurar cores
+\definecolor{codebackground}{RGB}{240,240,240}
+\definecolor{headcolor}{RGB}{0,102,204}
+
+% Espaçamento de listas
+\setlist{nosep,leftmargin=1.5em}
+
+% Formatação de títulos
+\titleformat{\chapter}[display]
+  {\normalfont\huge\bfseries\color{headcolor}}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{headcolor}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{blue}}{\thesubsection}{1em}{}
+
+% Espaçamento após títulos
+\titlespacing*{\chapter}{0pt}{0pt}{20pt}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+
+% Cabeçalhos e rodapés
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyhead[R]{\small Pipeline KEC Completo}
+\fancyfoot[L]{\small Dr. Demetrios Agourakis | PUC-SP}
+\fancyfoot[C]{\small\thepage\ de \pageref{LastPage}}
+\fancyfoot[R]{\small Outubro 2025}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+% Cor das linhas
+\renewcommand{\headrule}{\color{headcolor}\hrule width\headwidth height\headrulewidth \vskip-\headrulewidth}
+\renewcommand{\footrule}{\color{headcolor}\hrule width\headwidth height\footrulewidth \vskip-\footrulewidth}
+
+% Estilo de código melhorado
+\usepackage{listings}
+\lstset{
+  backgroundcolor=\color{codebackground},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  frame=single,
+  frameround=tttt,
+  rulecolor=\color{gray},
+  xleftmargin=10pt,
+  xrightmargin=10pt,
+  aboveskip=10pt,
+  belowskip=10pt
+}
+
+% Melhorar float de imagens/tabelas
+\usepackage{float}
+\let\origfigure\figure
+\let\endorigfigure\endfigure
+\renewenvironment{figure}[1][H] {
+    \expandafter\origfigure\expandafter[H]
+} {
+    \endorigfigure
+}
+
+% Hyperlinks mais visíveis
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    urlcolor=blue,
+    citecolor=blue,
+    filecolor=blue,
+    pdfborder={0 0 0},
+    breaklinks=true
+}
+
+% Melhorar espaçamento de parágrafos
+\setlength{\parskip}{6pt}
+\setlength{\parindent}{0pt}
+
+% Melhorar tabelas
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+
+% Quebras de página melhores
+\usepackage{needspace}
+\widowpenalty=10000
+\clubpenalty=10000
+
