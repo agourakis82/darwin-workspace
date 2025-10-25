@@ -201,11 +201,14 @@ def test_checkpoint():
     config = PINNConfig(input_dim=981, hidden_dims=[128, 64])
     model1 = PBPKPhysicsInformedNN(config)
     
-    # Get initial weights
+    # Create trainer (will move model to device)
+    trainer = PINNTrainer(model1, config, save_dir="test_checkpoints")
+    device = trainer.device
+    
+    # Get initial weights (after moving to device)
     initial_weight = model1.encoder[0].weight.data.clone()
     
-    # Create trainer and save
-    trainer = PINNTrainer(model1, config, save_dir="test_checkpoints")
+    # Save checkpoint
     trainer.save_checkpoint('test_checkpoint.pt', {'test': 1.0})
     
     logger.info(f"✅ Checkpoint saved")
@@ -222,7 +225,7 @@ def test_checkpoint():
     
     logger.info(f"   Loaded checkpoint")
     
-    # Verify weights restored
+    # Verify weights restored (all on same device now)
     assert torch.allclose(initial_weight, loaded_weight), "Weights not restored correctly!"
     assert not torch.allclose(modified_weight, loaded_weight), "Weights unchanged!"
     

@@ -1,0 +1,19 @@
+{
+  "train_size": 2226,
+  "val_size": 477,
+  "test_size": 478,
+  "total_size": 3181,
+  "features": [
+    "smiles",
+    "vd",
+    "clearance",
+    "half_life_h",
+    "bioavail",
+    "fu"
+  ],
+  "pk_params_count": {
+    "fu": 1614,
+    "vd": 1111,
+    "clearance": 1020
+  }
+}

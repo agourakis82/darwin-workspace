@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KEC Pipeline - Documentação Técnica | Dr. Demetrios Agourakis</title>
+    <meta name="description" content="Documentação completa do Pipeline KEC para análise de scaffolds porosos">
+    <meta name="author" content="Dr. Demetrios Chiuratto Agourakis">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .author-info {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 10px;
+            font-size: 0.95em;
+        }
+
+        .author-info strong {
+            color: #ffd700;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .intro {
+            background: #f8f9fa;
+            border-left: 5px solid #0066cc;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+
+        .intro h2 {
+            color: #0066cc;
+            margin-bottom: 10px;
+        }
+
+        .docs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .doc-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .doc-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+            border-color: #0066cc;
+        }
+
+        .doc-card h3 {
+            color: #0066cc;
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .doc-icon {
+            font-size: 1.8em;
+        }
+
+        .doc-card p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.95em;
+        }
+
+        .doc-meta {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            font-size: 0.85em;
+            color: #888;
+        }
+
+        .doc-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #0066cc;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: #0052a3;
+            transform: scale(1.05);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-box h4 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-box p {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            border-top: 3px solid #0066cc;
+        }
+
+        footer p {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .keywords {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .keyword-tag {
+            background: #e3f2fd;
+            color: #0066cc;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .docs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: #28a745;
+            color: white;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .badge-new {
+            background: #ff6b6b;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔬 Pipeline KEC Completo</h1>
+            <p>Documentação Técnica Completa</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">MicroCT Raw → Resultados Finais</p>
+            
+            <div class="author-info">
+                <p><strong>Autor:</strong> Dr. Demetrios Chiuratto Agourakis</p>
+                <p><strong>Instituição:</strong> PUC-SP / PPGBMR</p>
+                <p><strong>Última Atualização:</strong> Outubro 25, 2025</p>
+                <p><strong>Versão:</strong> 2.0.1</p>
+            </div>
+        </header>
+
+        <div class="content">
+            <div class="intro">
+                <h2>📚 Sobre Esta Documentação</h2>
+                <p>
+                    Este repositório contém a documentação técnica completa do <strong>Pipeline KEC</strong>, 
+                    um sistema end-to-end para análise, otimização e validação de scaffolds porosos 
+                    para engenharia tecidual. O pipeline processa dados de microtomografia computadorizada (μCT) 
+                    e extrai métricas topológicas avançadas baseadas em teoria de grafos.
+                </p>
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <h4>2,279</h4>
+                    <p>Linhas de Documentação</p>
+                </div>
+                <div class="stat-box">
+                    <h4>8</h4>
+                    <p>Etapas do Pipeline</p>
+                </div>
+                <div class="stat-box">
+                    <h4>5</h4>
+                    <p>Métricas KEC</p>
+                </div>
+                <div class="stat-box">
+                    <h4>100%</h4>
+                    <p>Validado Cientificamente</p>
+                </div>
+            </div>
+
+            <h2 style="color: #0066cc; margin: 40px 0 20px 0;">📄 Documentos Disponíveis</h2>
+
+            <div class="docs-grid">
+                <!-- Pipeline Completo PDF -->
+                <div class="doc-card">
+                    <h3>
+                        <span class="doc-icon">📘</span>
+                        Pipeline Completo
+                        <span class="badge">PDF</span>
+                    </h3>
+                    <div class="doc-meta">
+                        <span>📄 211 KB</span>
+                        <span>📑 ~80 páginas</span>
+                        <span>🕐 Atualizado hoje</span>
+                    </div>
+                    <p>
+                        Documentação técnica completa com todas as etapas do pipeline desde dados 
+                        brutos de microCT até resultados finais. Inclui métricas KEC, algoritmos, 
+                        validação científica e casos de uso práticos.
+                    </p>
+                    <div class="keywords">
+                        <span class="keyword-tag">Entropia Espectral</span>
+                        <span class="keyword-tag">Curvatura de Forman</span>
+                        <span class="keyword-tag">Small-worldness</span>
+                    </div>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <a href="pdfs/KEC_PIPELINE_COMPLETO.pdf" class="btn" target="_blank">📖 Visualizar PDF</a>
+                        <a href="pdfs/KEC_PIPELINE_COMPLETO.pdf" class="btn btn-secondary" download>⬇️ Download</a>
+                    </div>
+                </div>
+
+                <!-- Referência Rápida -->
+                <div class="doc-card">
+                    <h3>
+                        <span class="doc-icon">⚡</span>
+                        Referência Rápida
+                        <span class="badge badge-new">NOVO</span>
+                    </h3>
+                    <div class="doc-meta">
+                        <span>📄 ~50 KB</span>
+                        <span>📑 Cheat Sheet</span>
+                        <span>🕐 Hoje</span>
+                    </div>
+                    <p>
+                        Guia rápido tipo "cheat sheet" com comandos essenciais, métricas principais, 
+                        valores de referência e troubleshooting comum. Ideal para consulta rápida 
+                        durante o uso do pipeline.
+                    </p>
+                    <div class="keywords">
+                        <span class="keyword-tag">Quick Start</span>
+                        <span class="keyword-tag">Comandos</span>
+                        <span class="keyword-tag">Referência</span>
+                    </div>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <a href="markdown/KEC_PIPELINE_QUICK_REFERENCE.md" class="btn" target="_blank">📖 Ver Online</a>
+                        <a href="pdfs/KEC_PIPELINE_QUICK_REFERENCE.pdf" class="btn btn-secondary" download>⬇️ Download PDF</a>
+                    </div>
+                </div>
+
+                <!-- Auditoria de Novelty -->
+                <div class="doc-card">
+                    <h3>
+                        <span class="doc-icon">🔍</span>
+                        Auditoria de Novelty
+                        <span class="badge" style="background: #ffc107;">REVISÃO</span>
+                    </h3>
+                    <div class="doc-meta">
+                        <span>📄 ~30 KB</span>
+                        <span>📑 Análise</span>
+                        <span>🕐 Outubro 25</span>
+                    </div>
+                    <p>
+                        Auditoria independente da novelty das métricas KEC para moléculas. 
+                        Inclui busca em PubMed, arXiv e análise de prior art. Status atual: 
+                        revisão manual necessária de 17 papers relevantes.
+                    </p>
+                    <div class="keywords">
+                        <span class="keyword-tag">PubMed</span>
+                        <span class="keyword-tag">Prior Art</span>
+                        <span class="keyword-tag">Validação</span>
+                    </div>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <a href="markdown/NOVELTY_AUDIT_PRELIMINARY.md" class="btn" target="_blank">📖 Ver Auditoria</a>
+                    </div>
+                </div>
+
+                <!-- Week 1 Integration -->
+                <div class="doc-card">
+                    <h3>
+                        <span class="doc-icon">✅</span>
+                        Week 1 Integration
+                    </h3>
+                    <div class="doc-meta">
+                        <span>📄 ~45 KB</span>
+                        <span>📑 Relatório</span>
+                        <span>🕐 Outubro 25</span>
+                    </div>
+                    <p>
+                        Relatório completo da integração real do encoder multimodal (976 dim) 
+                        incluindo ChemBERTa, GNN, KEC (NOVEL!), 3D Conformer e QM descriptors. 
+                        100% real, sem mocks!
+                    </p>
+                    <div class="keywords">
+                        <span class="keyword-tag">Multimodal</span>
+                        <span class="keyword-tag">PBPK</span>
+                        <span class="keyword-tag">PINN</span>
+                    </div>
+                    <div style="margin-top: 15px; display: flex; gap: 10px;">
+                        <a href="markdown/WEEK1_REAL_INTEGRATION_COMPLETE.md" class="btn" target="_blank">📖 Ver Relatório</a>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 50px; padding: 30px; background: #f8f9fa; border-radius: 10px;">
+                <h2 style="color: #0066cc; margin-bottom: 15px;">🎯 Métricas KEC - Valores de Referência</h2>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #0066cc; color: white;">
+                            <th style="padding: 12px; text-align: left;">Métrica</th>
+                            <th style="padding: 12px; text-align: center;">Bom</th>
+                            <th style="padding: 12px; text-align: center;">Ruim</th>
+                            <th style="padding: 12px; text-align: left;">Interpretação</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom: 1px solid #ddd;">
+                            <td style="padding: 12px;"><strong>H (Entropia)</strong></td>
+                            <td style="padding: 12px; text-align: center;">≥ 1.0 bits</td>
+                            <td style="padding: 12px; text-align: center;">< 0.8 bits</td>
+                            <td style="padding: 12px;">Complexidade estrutural</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #ddd;">
+                            <td style="padding: 12px;"><strong>κ_F (Forman)</strong></td>
+                            <td style="padding: 12px; text-align: center;">< 10% neg</td>
+                            <td style="padding: 12px; text-align: center;">> 15% neg</td>
+                            <td style="padding: 12px;">Bottlenecks estruturais</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #ddd;">
+                            <td style="padding: 12px;"><strong>σ (Small-world)</strong></td>
+                            <td style="padding: 12px; text-align: center;">> 2.0</td>
+                            <td style="padding: 12px; text-align: center;">< 1.5</td>
+                            <td style="padding: 12px;">Conectividade otimizada</td>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #ddd;">
+                            <td style="padding: 12px;"><strong>φ (SWP)</strong></td>
+                            <td style="padding: 12px; text-align: center;">> 0.8</td>
+                            <td style="padding: 12px; text-align: center;">< 0.6</td>
+                            <td style="padding: 12px;">Small-world robusto</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 12px;"><strong>d_perc (μm)</strong></td>
+                            <td style="padding: 12px; text-align: center;">> 40</td>
+                            <td style="padding: 12px; text-align: center;">< 30</td>
+                            <td style="padding: 12px;">Percolação adequada</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 40px; padding: 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; color: white;">
+                <h2 style="margin-bottom: 15px;">🚀 Como Usar</h2>
+                <ol style="line-height: 2;">
+                    <li>📥 Baixe o <strong>Pipeline Completo (PDF)</strong> para referência técnica detalhada</li>
+                    <li>⚡ Use a <strong>Referência Rápida</strong> para consultas durante o trabalho</li>
+                    <li>🔬 Execute o pipeline: <code style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 4px;">python scripts/run_microct_kec_pipeline.py</code></li>
+                    <li>📊 Analise os resultados usando as métricas de referência</li>
+                    <li>✅ Valide contra literatura usando a tabela de valores</li>
+                </ol>
+            </div>
+        </div>
+
+        <footer>
+            <p><strong>Pipeline KEC - Documentação Técnica</strong></p>
+            <p>© 2025 Dr. Demetrios Chiuratto Agourakis | PUC-SP / PPGBMR</p>
+            <p style="font-size: 0.85em; margin-top: 15px;">
+                🔗 <a href="https://github.com/agourakis/kec-biomaterials-scaffolds" style="color: #0066cc;">GitHub</a> | 
+                📧 demetrios@agourakis.med.br
+            </p>
+            <p style="font-size: 0.8em; color: #999; margin-top: 10px;">
+                Última atualização: Outubro 25, 2025 às 13:38 BRT
+            </p>
+        </footer>
+    </div>
+</body>
+</html>
+

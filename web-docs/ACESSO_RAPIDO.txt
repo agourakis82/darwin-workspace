@@ -1,0 +1,42 @@
+═══════════════════════════════════════════════════════════════
+           DOCUMENTAÇÃO ONLINE - ACESSO RÁPIDO
+═══════════════════════════════════════════════════════════════
+
+URL PÚBLICA (após DNS):  https://docs.agourakis.med.br
+URL LOCAL:               http://localhost:8080
+
+───────────────────────────────────────────────────────────────
+
+COMANDOS ESSENCIAIS:
+
+Iniciar:    ./start-docs-server.sh
+Parar:      ./stop-docs-server.sh  
+Logs:       tail -f /tmp/docs-server.log
+
+───────────────────────────────────────────────────────────────
+
+CONFIGURAR DNS (5 min):
+
+1. https://dash.cloudflare.com
+2. Domínio: agourakis.med.br
+3. DNS → Add CNAME:
+   Name:   docs
+   Target: e22d8b77-730f-48c3-9c61-f3c4b1fc7327.cfargotunnel.com
+   Proxy:  ON (laranja)
+
+───────────────────────────────────────────────────────────────
+
+DOCUMENTOS DISPONÍVEIS:
+
+• Pipeline Completo (PDF - 211 KB)
+• Referência Rápida (Markdown)  
+• Auditoria de Novelty
+• Week 1 Integration Report
+
+───────────────────────────────────────────────────────────────
+
+STATUS:  ✅ CONFIGURADO E RODANDO
+DATA:    Outubro 25, 2025
+
+═══════════════════════════════════════════════════════════════
+
