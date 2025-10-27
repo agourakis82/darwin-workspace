@@ -12,7 +12,7 @@ pydantic==2.5.3
 pydantic-settings==2.1.0
 
 # HTTP/2
-httpx==0.26.0
+httpx==0.28.1
 h2==4.1.0
 
 # gRPC
@@ -126,7 +126,7 @@ aioredis==2.0.1
 pytest==7.4.4
 pytest-asyncio==0.23.3
 pytest-cov==4.1.0
-httpx==0.26.0  # For testing async
+httpx==0.28.1  # For testing async
 
 # Linting
 ruff==0.1.13
