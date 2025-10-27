@@ -1,0 +1,30 @@
+{
+  "param": "cl",
+  "train_samples": 697,
+  "val_samples": 154,
+  "best_epoch": 3,
+  "best_val_loss": 1.3701300859451293,
+  "r2": -0.11367969788882859,
+  "mae": 35.4281005859375,
+  "rmse": 55.4215087890625,
+  "config": {
+    "param_name": "cl",
+    "predict_fu": false,
+    "predict_vd": false,
+    "predict_cl": true,
+    "hidden_dims": [
+      256,
+      128,
+      64
+    ],
+    "dropout": 0.2,
+    "alpha": 1.0,
+    "beta": 0.01,
+    "gamma": 0.01,
+    "transform": "log1p",
+    "batch_size": 16,
+    "learning_rate": 0.001,
+    "epochs": 100,
+    "early_stopping_patience": 20
+  }
+}

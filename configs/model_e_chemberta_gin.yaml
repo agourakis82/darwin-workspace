@@ -1,0 +1,48 @@
+# Model E Configuration File
+# ChemBERTa-2 + GIN Encoder + FC Layers + Logit Transform for Fu + Huber Loss + ReduceLROnPlateau
+
+data:
+  processed_data_path: "data/processed/kec_dataset_split.pkl"
+  chemberta_embeddings_path: "data/embeddings/chemberta_768d.npz"
+  kec_features_path: "data/embeddings/kec_features.pkl"
+  gin_graphs_path: "data/processed/kec_dataset_split.pkl"
+  batch_size: 32
+  num_workers: 4
+  pin_memory: true
+  fu_transform: "logit"
+
+model:
+  use_chemberta: true
+  use_kec: false
+  use_gin: true
+  gin_node_features: 9
+  gin_edge_features: 3
+  gin_hidden_dim: 128
+  gin_output_dim: 256
+  input_dim: 1024 # 768 (ChemBERTa) + 256 (GIN)
+  hidden_dims: [512, 256, 128]
+  output_dim: 3
+  dropout: 0.3
+
+training:
+  epochs: 200
+  learning_rate: 0.00005
+  weight_decay: 0.01
+  optimizer: "adamw"
+  scheduler: "reduce_lr_on_plateau"
+  lr_scheduler_patience: 10
+  lr_scheduler_factor: 0.5
+  early_stopping_patience: 20
+  grad_clip_norm: 1.0
+
+loss:
+  type: "huber"
+  huber_delta: 1.0
+
+logging:
+  wandb_project: "KEC-PINN-Debugging"
+  wandb_entity: "agourakis"
+  log_interval: 10
+  checkpoint_dir: "checkpoints/model_e_chemberta_gin"
+  results_dir: "results/model_e_chemberta_gin"
+

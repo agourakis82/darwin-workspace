@@ -1,0 +1,50 @@
+# Model C: ChemBERTa + KEC Features Configuration
+# Test if adding KEC features improves ChemBERTa baseline
+
+model:
+  name: "model_c_chemberta_kec"
+  use_chemberta: true
+  use_kec: true
+  use_gin: false
+  
+  chemberta_dim: 768
+  kec_dim: 10
+  combined_dim: 778  # 768 + 10
+  hidden_dims: [512, 256]  # Same as baseline V2
+  output_dim: 3
+  dropout: 0.2
+
+data:
+  data_path: "data/processed/kec_dataset_split.pkl"
+  embeddings_path: "data/embeddings/chemberta_768d.npz"
+  batch_size: 32
+  num_workers: 4
+  pin_memory: true
+  fu_transform: "logit"
+  vd_transform: "log1p"
+  cl_transform: "log1p"
+
+training:
+  epochs: 150
+  learning_rate: 0.00005  # Same as V2
+  weight_decay: 0.01
+  optimizer: "adamw"
+  scheduler: "plateau"
+  scheduler_patience: 10
+  scheduler_factor: 0.5
+  scheduler_min_lr: 0.000001
+  early_stopping_patience: 25
+  grad_clip_norm: 1.0
+
+loss:
+  type: "huber"
+  delta: 1.0
+
+logging:
+  log_interval: 10
+  save_dir: "checkpoints/model_c_chemberta_kec"
+  experiment_name: "model_c_chemberta_kec"
+  use_wandb: false
+
+random_seed: 42
+

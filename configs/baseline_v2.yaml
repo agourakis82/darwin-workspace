@@ -1,0 +1,53 @@
+# Baseline V2 Configuration - Fixed Version
+# Improvements:
+# 1. Logit transform for fu (0-1 bounded)
+# 2. Lower, constant LR with ReduceLROnPlateau
+# 3. Huber loss for outlier robustness
+
+model:
+  name: "baseline_v2"
+  chemberta_model: "seyonec/ChemBERTa-zinc-base-v1"
+  chemberta_dim: 768
+  hidden_dims: [512, 256]  # Increased capacity
+  output_dim: 3  # fu, vd, cl
+  dropout: 0.2  # Reduced dropout
+  use_kec: false
+  use_gin: false
+
+data:
+  data_path: "data/processed/kec_dataset_split.pkl"
+  embeddings_path: "data/embeddings/chemberta_768d.npz"
+  batch_size: 32  # Smaller batch for better gradients
+  num_workers: 4
+  pin_memory: true
+  # Transform settings
+  fu_transform: "logit"  # logit(fu) = log(fu / (1-fu))
+  vd_transform: "log1p"   # log1p(vd)
+  cl_transform: "log1p"   # log1p(cl)
+
+training:
+  epochs: 200  # Longer training
+  learning_rate: 0.00005  # Much lower LR
+  weight_decay: 0.01
+  optimizer: "adamw"
+  scheduler: "plateau"  # ReduceLROnPlateau
+  scheduler_patience: 10
+  scheduler_factor: 0.5
+  scheduler_min_lr: 0.000001
+  early_stopping_patience: 30  # More patience
+  grad_clip_norm: 1.0
+
+loss:
+  type: "huber"  # Robust to outliers
+  delta: 1.0     # Huber delta parameter
+
+logging:
+  log_interval: 10
+  save_dir: "checkpoints/baseline_v2"
+  experiment_name: "baseline_v2_fixed"
+  use_wandb: false  # Disable for now
+  wandb_project: "KEC-PINN-Baseline"
+  wandb_entity: "agourakis"
+
+random_seed: 42
+

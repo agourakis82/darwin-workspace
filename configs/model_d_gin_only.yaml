@@ -1,0 +1,48 @@
+# Model D Configuration File
+# GIN Encoder Only + FC Layers + Logit Transform for Fu + Huber Loss + ReduceLROnPlateau
+
+data:
+  processed_data_path: "data/processed/kec_dataset_split.pkl"
+  chemberta_embeddings_path: "data/embeddings/chemberta_768d.npz"
+  kec_features_path: "data/embeddings/kec_features.pkl"
+  gin_graphs_path: "data/processed/kec_dataset_split.pkl" # Graphs are in the main pkl
+  batch_size: 32
+  num_workers: 4
+  pin_memory: true
+  fu_transform: "logit"
+
+model:
+  use_chemberta: false
+  use_kec: false
+  use_gin: true
+  gin_node_features: 9 # RDKit atom features
+  gin_edge_features: 3 # RDKit bond features
+  gin_hidden_dim: 128
+  gin_output_dim: 256
+  input_dim: 256 # GIN output
+  hidden_dims: [128, 64]
+  output_dim: 3
+  dropout: 0.3
+
+training:
+  epochs: 150
+  learning_rate: 0.00005
+  weight_decay: 0.01
+  optimizer: "adamw"
+  scheduler: "reduce_lr_on_plateau"
+  lr_scheduler_patience: 10
+  lr_scheduler_factor: 0.5
+  early_stopping_patience: 20
+  grad_clip_norm: 1.0
+
+loss:
+  type: "huber"
+  huber_delta: 1.0
+
+logging:
+  wandb_project: "KEC-PINN-Debugging"
+  wandb_entity: "agourakis"
+  log_interval: 10
+  checkpoint_dir: "checkpoints/model_d_gin_only"
+  results_dir: "results/model_d_gin_only"
+

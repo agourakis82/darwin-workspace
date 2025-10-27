@@ -1,0 +1,42 @@
+{
+  "timestamp": "2025-10-25T15:38:50.298717",
+  "dataset": {
+    "train_samples": 2226,
+    "val_samples": 477,
+    "test_samples": 478,
+    "total_samples": 3181,
+    "embedding_dim": 976
+  },
+  "results": [
+    {
+      "param": "fu",
+      "train_samples": 1141,
+      "val_samples": 229,
+      "best_val_loss": 0.019206137862056494,
+      "best_epoch": 39,
+      "r2": 0.40376895973749916,
+      "mae": 0.08763788640499115,
+      "rmse": 0.1367923468351364
+    },
+    {
+      "param": "vd",
+      "train_samples": 788,
+      "val_samples": 166,
+      "best_val_loss": 0.0,
+      "best_epoch": 1,
+      "r2": -0.0977882172260005,
+      "mae": 3.6665821075439453,
+      "rmse": 9.458824157714844
+    },
+    {
+      "param": "clearance",
+      "train_samples": 697,
+      "val_samples": 154,
+      "best_val_loss": 0.0,
+      "best_epoch": 1,
+      "r2": -0.7139542889828849,
+      "mae": 44.39640426635742,
+      "rmse": 68.75397491455078
+    }
+  ]
+}

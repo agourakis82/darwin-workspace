@@ -167,10 +167,17 @@ class PINNTrainer:
                 # Forward pass
                 predictions = self.model(X_batch)
                 
-                # Prepare targets - handle variable number of columns
+                # Prepare targets - map columns to active parameters only
                 targets = {}
-                target_params = ['fu', 'vd', 'cl']
-                for i, param in enumerate(target_params):
+                active_params = []
+                if self.config.predict_fu:
+                    active_params.append('fu')
+                if self.config.predict_vd:
+                    active_params.append('vd')
+                if self.config.predict_cl:
+                    active_params.append('cl')
+                
+                for i, param in enumerate(active_params):
                     if i < y_batch.shape[1]:
                         targets[param] = y_batch[:, i:i+1]
                 

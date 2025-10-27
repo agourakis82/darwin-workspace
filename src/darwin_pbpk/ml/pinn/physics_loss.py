@@ -14,25 +14,42 @@ class PhysicsLoss:
     Physics-based loss functions for PINN.
     
     Combines:
-    - Data loss (MSE on known parameters)
+    - Data loss (MSE or Huber on known parameters)
     - Physics loss (ODE residuals)
     - Boundary conditions (physiological ranges)
     """
     
-    def __init__(self, alpha: float = 1.0, beta: float = 0.1, gamma: float = 0.05):
+    def __init__(
+        self, 
+        alpha: float = 1.0, 
+        beta: float = 0.1, 
+        gamma: float = 0.05,
+        loss_fn: str = 'mse',
+        huber_delta: float = 1.0
+    ):
         """
         Args:
             alpha: Weight for data loss
             beta: Weight for physics loss
             gamma: Weight for boundary loss
+            loss_fn: Data loss function ('mse' or 'huber')
+            huber_delta: Delta parameter for Huber loss (if used)
         """
         self.alpha = alpha
         self.beta = beta
         self.gamma = gamma
-        self.mse = nn.MSELoss()
+        self.loss_fn = loss_fn
+        self.huber_delta = huber_delta
+        
+        if loss_fn == 'mse':
+            self.mse = nn.MSELoss()
+        elif loss_fn == 'huber':
+            self.mse = nn.HuberLoss(delta=huber_delta)
+        else:
+            raise ValueError(f"Unknown loss function: {loss_fn}. Use 'mse' or 'huber'")
     
     def data_loss(self, pred: Dict[str, torch.Tensor], target: Dict[str, torch.Tensor]) -> torch.Tensor:
-        """MSE loss on known parameters"""
+        """Data loss (MSE or Huber) on known parameters"""
         loss = torch.tensor(0.0, device=list(pred.values())[0].device)
         count = 0
         

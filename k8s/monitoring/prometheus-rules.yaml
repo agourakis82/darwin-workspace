@@ -1,0 +1,166 @@
+# Prometheus Alert Rules for Darwin
+
+groups:
+  - name: darwin_core_alerts
+    interval: 30s
+    rules:
+      # High error rate
+      - alert: DarwinHighErrorRate
+        expr: rate(darwin_http_requests_total{status=~"5.."}[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          component: darwin-core
+        annotations:
+          summary: "High error rate in Darwin Core"
+          description: "Error rate is {{ $value }} errors/sec (threshold: 0.05)"
+
+      # High latency
+      - alert: DarwinHighLatency
+        expr: histogram_quantile(0.95, darwin_http_request_duration_seconds_bucket) > 2
+        for: 5m
+        labels:
+          severity: warning
+          component: darwin-core
+        annotations:
+          summary: "High latency in Darwin Core"
+          description: "P95 latency is {{ $value }}s (threshold: 2s)"
+
+      # Semantic memory unavailable
+      - alert: SemanticMemoryDown
+        expr: up{job="darwin-core"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          component: semantic-memory
+        annotations:
+          summary: "Semantic memory service is down"
+          description: "Darwin Core is not responding"
+
+      # KEC analysis slow
+      - alert: KECAnalysisSlow
+        expr: darwin_kec_analysis_duration_seconds > 30
+        for: 5m
+        labels:
+          severity: warning
+          component: kec-plugin
+        annotations:
+          summary: "KEC analysis is slow"
+          description: "KEC analysis taking {{ $value }}s (threshold: 30s)"
+
+      # High memory usage
+      - alert: DarwinHighMemoryUsage
+        expr: (container_memory_usage_bytes{pod=~"darwin.*"} / container_spec_memory_limit_bytes{pod=~"darwin.*"}) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+          component: infrastructure
+        annotations:
+          summary: "High memory usage in {{ $labels.pod }}"
+          description: "Memory usage is {{ $value | humanizePercentage }}"
+
+      # High CPU usage
+      - alert: DarwinHighCPUUsage
+        expr: (rate(container_cpu_usage_seconds_total{pod=~"darwin.*"}[5m]) / container_spec_cpu_quota{pod=~"darwin.*"}) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+          component: infrastructure
+        annotations:
+          summary: "High CPU usage in {{ $labels.pod }}"
+          description: "CPU usage is {{ $value | humanizePercentage }}"
+
+      # GPU memory high
+      - alert: DarwinGPUMemoryHigh
+        expr: darwin_gpu_memory_usage_percent > 90
+        for: 5m
+        labels:
+          severity: warning
+          component: gpu
+        annotations:
+          summary: "High GPU memory usage"
+          description: "GPU {{ $labels.gpu_id }} memory at {{ $value }}%"
+
+      # Pod restarting
+      - alert: DarwinPodRestarting
+        expr: rate(kube_pod_container_status_restarts_total{pod=~"darwin.*"}[15m]) > 0
+        for: 5m
+        labels:
+          severity: warning
+          component: infrastructure
+        annotations:
+          summary: "Pod {{ $labels.pod }} is restarting"
+          description: "Pod has restarted {{ $value }} times in 15min"
+
+  - name: darwin_ml_alerts
+    interval: 60s
+    rules:
+      # Continuous learning not training
+      - alert: ContinuousLearningStale
+        expr: time() - darwin_continuous_learning_last_training_timestamp > 86400
+        for: 1h
+        labels:
+          severity: warning
+          component: continuous-learning
+        annotations:
+          summary: "Continuous learning hasn't trained in 24h"
+          description: "Last training was {{ $value | humanizeDuration }} ago"
+
+      # Low embedding cache hit rate
+      - alert: LowEmbeddingCacheHitRate
+        expr: darwin_embedding_cache_hit_rate < 0.5
+        for: 15m
+        labels:
+          severity: info
+          component: embeddings
+        annotations:
+          summary: "Low embedding cache hit rate"
+          description: "Cache hit rate is {{ $value | humanizePercentage }}"
+
+      # Model inference slow
+      - alert: ModelInferenceSlow
+        expr: darwin_model_inference_duration_seconds > 5
+        for: 10m
+        labels:
+          severity: warning
+          component: ml-models
+        annotations:
+          summary: "Model inference is slow"
+          description: "Inference taking {{ $value }}s (threshold: 5s)"
+
+  - name: darwin_storage_alerts
+    interval: 60s
+    rules:
+      # ChromaDB/Qdrant unavailable
+      - alert: VectorDBDown
+        expr: up{job="darwin-databases"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          component: vector-db
+        annotations:
+          summary: "Vector database is down"
+          description: "{{ $labels.instance }} is not responding"
+
+      # Pulsar unavailable
+      - alert: PulsarDown
+        expr: up{job="darwin-pulsar"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          component: pulsar
+        annotations:
+          summary: "Apache Pulsar is down"
+          description: "Event bus is not responding"
+
+      # High disk usage
+      - alert: HighDiskUsage
+        expr: (node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) < 0.15
+        for: 10m
+        labels:
+          severity: warning
+          component: infrastructure
+        annotations:
+          summary: "Low disk space on {{ $labels.instance }}"
+          description: "Only {{ $value | humanizePercentage }} disk space available"
+

@@ -1,0 +1,55 @@
+================================================================================
+KEC-PINN DEEP ANALYSIS REPORT
+================================================================================
+
+## TRAINING SUMMARY
+
+### PHASE1
+  Epochs: 50
+  Initial Train Loss: 3.8232
+  Final Train Loss: 1.4215
+  Best Val Loss: 1.6482
+  Final Val Loss: 1.6708
+  Improvement: 62.8%
+
+### PHASE2
+  Epochs: 69
+  Initial Train Loss: 1.5180
+  Final Train Loss: 0.9759
+  Best Val Loss: 1.5652
+  Final Val Loss: 1.6742
+  Improvement: 35.7%
+
+### PHASE3
+  Epochs: 24
+  Initial Train Loss: 1.0133
+  Final Train Loss: 0.9887
+  Best Val Loss: 1.6219
+  Final Val Loss: 1.6896
+  Improvement: 2.4%
+
+## TEST SET PERFORMANCE
+
+### FU
+  N samples: 242
+  R²: 0.0654
+  RMSE: 0.1550
+  MAE: 0.0992
+  Mean True: 0.1149 ± 0.1603
+  Mean Pred: 0.1040 ± 0.1185
+
+### VD
+  N samples: 167
+  R²: 0.1069
+  RMSE: 0.7973
+  MAE: 0.5534
+  Mean True: 0.9467 ± 0.8437
+  Mean Pred: 0.8378 ± 0.4769
+
+### CL
+  N samples: 153
+  R²: -0.0343
+  RMSE: 1.2687
+  MAE: 1.0388
+  Mean True: 3.1751 ± 1.2475
+  Mean Pred: 3.1059 ± 0.7423

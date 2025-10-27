@@ -1,0 +1,84 @@
+{
+  "raw_statistics": {
+    "n": 1020,
+    "mean": 44.63066666666666,
+    "std": 50.60174905868863,
+    "median": 19.95,
+    "min": 3.0,
+    "max": 150.0,
+    "cv": 1.1337887788371666,
+    "range_ratio": 50.0
+  },
+  "log_statistics": {
+    "mean": 3.104309930255332,
+    "std": 1.2694345703217553,
+    "skewness": 0.09040098801248965,
+    "kurtosis": -1.3259667819060053
+  },
+  "outlier_analysis": {
+    "iqr_outliers": 0,
+    "iqr_pct": 0.0,
+    "zscore_extreme": 0,
+    "zscore_pct": 0.0,
+    "max_zscore": 2.082325913500035
+  },
+  "split_statistics": {
+    "train": {
+      "n": 697,
+      "mean": 43.51586800573888,
+      "std": 49.89646518040926,
+      "median": 19.5,
+      "min": 3.0,
+      "max": 150.0
+    },
+    "val": {
+      "n": 154,
+      "mean": 45.6998051948052,
+      "std": 52.68814443510125,
+      "median": 18.545,
+      "min": 3.0,
+      "max": 150.0
+    },
+    "test": {
+      "n": 169,
+      "mean": 48.25414201183432,
+      "std": 51.6622746040612,
+      "median": 23.2,
+      "min": 3.0,
+      "max": 150.0
+    }
+  },
+  "conclusions": [
+    {
+      "issue": "VERY HIGH VARIANCE",
+      "evidence": "CV = 1.13 (> 1.0)",
+      "impact": "MSE loss will be dominated by high-variance samples",
+      "solution": "Use Huber loss or robust regression"
+    },
+    {
+      "issue": "LOG TRANSFORM INSUFFICIENT",
+      "evidence": "Std(log) = 1.269 (still high)",
+      "impact": "Even log-transformed data has high variance",
+      "solution": "Additional Z-score normalization needed"
+    },
+    {
+      "issue": "EXTREME RANGE",
+      "evidence": "Range ratio = 50.0x",
+      "impact": "Model struggles to learn from such wide range",
+      "solution": "Smaller learning rate + gradient clipping"
+    }
+  ],
+  "recommendations": {
+    "loss_function": "huber",
+    "huber_delta": 1.0,
+    "transform": "log1p_zscore",
+    "learning_rate": 5e-05,
+    "batch_size": 8,
+    "gradient_clip": 0.5,
+    "weight_decay": 1e-05,
+    "beta": 0.001,
+    "gamma": 0.001,
+    "epochs": 150,
+    "patience": 30
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "param": "clearance",
+  "train_samples": 697,
+  "val_samples": 154,
+  "best_val_loss": 0.0,
+  "best_epoch": 1,
+  "r2": -0.7139542889828849,
+  "mae": 44.39640426635742,
+  "rmse": 68.75397491455078
+}
