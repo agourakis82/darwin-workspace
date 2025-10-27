@@ -1,0 +1,30 @@
+{
+  "param": "fu",
+  "train_samples": 1141,
+  "val_samples": 229,
+  "best_epoch": 17,
+  "best_val_loss": 0.019437006674706936,
+  "r2": 0.37512208434264604,
+  "mae": 0.0963902696967125,
+  "rmse": 0.14003998041152954,
+  "config": {
+    "param_name": "fu",
+    "predict_fu": true,
+    "predict_vd": false,
+    "predict_cl": false,
+    "hidden_dims": [
+      256,
+      128,
+      64
+    ],
+    "dropout": 0.2,
+    "alpha": 1.0,
+    "beta": 0.1,
+    "gamma": 0.05,
+    "transform": null,
+    "batch_size": 32,
+    "learning_rate": 0.001,
+    "epochs": 100,
+    "early_stopping_patience": 20
+  }
+}

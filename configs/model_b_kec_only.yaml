@@ -1,0 +1,48 @@
+# Model B: KEC Features Only Configuration
+# Test if KEC topological features alone can predict PK
+
+model:
+  name: "model_b_kec_only"
+  use_chemberta: false
+  use_kec: true
+  use_gin: false
+  
+  kec_dim: 10  # 10 topological features
+  hidden_dims: [128, 64]  # Smaller network
+  output_dim: 3
+  dropout: 0.3
+
+data:
+  data_path: "data/processed/kec_dataset_split.pkl"
+  embeddings_path: "data/embeddings/chemberta_768d.npz"  # Still needed for dataset
+  batch_size: 32
+  num_workers: 4
+  pin_memory: true
+  fu_transform: "logit"
+  vd_transform: "log1p"
+  cl_transform: "log1p"
+
+training:
+  epochs: 150
+  learning_rate: 0.0001  # Slightly higher for smaller network
+  weight_decay: 0.01
+  optimizer: "adamw"
+  scheduler: "plateau"
+  scheduler_patience: 10
+  scheduler_factor: 0.5
+  scheduler_min_lr: 0.000001
+  early_stopping_patience: 25
+  grad_clip_norm: 1.0
+
+loss:
+  type: "huber"
+  delta: 1.0
+
+logging:
+  log_interval: 10
+  save_dir: "checkpoints/model_b_kec_only"
+  experiment_name: "model_b_kec_only"
+  use_wandb: false
+
+random_seed: 42
+

@@ -1,0 +1,10 @@
+Best R²: 0.2357
+
+Best Hyperparameters:
+  hidden_dim: 256
+  n_layers: 2
+  dropout: 0.10503686606029711
+  lr: 4.481274645859775e-05
+  weight_decay: 1.4575549431951799e-05
+  batch_size_factor: 4
+  huber_delta: 1.934984102285496

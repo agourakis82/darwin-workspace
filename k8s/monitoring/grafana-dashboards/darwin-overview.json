@@ -1,0 +1,176 @@
+{
+  "dashboard": {
+    "title": "Darwin - Overview Dashboard",
+    "tags": ["darwin", "overview"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Request Rate (req/s)",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 0, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "rate(darwin_http_requests_total[5m])",
+            "legendFormat": "{{method}} {{path}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Response Time (P95)",
+        "type": "graph",
+        "gridPos": {"x": 12, "y": 0, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(darwin_http_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "P95 {{method}}",
+            "refId": "A"
+          },
+          {
+            "expr": "histogram_quantile(0.50, rate(darwin_http_request_duration_seconds_bucket[5m]))",
+            "legendFormat": "P50 {{method}}",
+            "refId": "B"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Error Rate (%)",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 8, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "(rate(darwin_http_requests_total{status=~\"5..\"}[5m]) / rate(darwin_http_requests_total[5m])) * 100",
+            "legendFormat": "5xx errors",
+            "refId": "A"
+          },
+          {
+            "expr": "(rate(darwin_http_requests_total{status=~\"4..\"}[5m]) / rate(darwin_http_requests_total[5m])) * 100",
+            "legendFormat": "4xx errors",
+            "refId": "B"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "Active Pods",
+        "type": "stat",
+        "gridPos": {"x": 12, "y": 8, "w": 6, "h": 4},
+        "targets": [
+          {
+            "expr": "count(up{job=~\"darwin.*\"} == 1)",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "CPU Usage",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 16, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "rate(container_cpu_usage_seconds_total{pod=~\"darwin.*\"}[5m])",
+            "legendFormat": "{{pod}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Memory Usage",
+        "type": "graph",
+        "gridPos": {"x": 12, "y": 16, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "container_memory_usage_bytes{pod=~\"darwin.*\"}",
+            "legendFormat": "{{pod}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Semantic Memory Stats",
+        "type": "table",
+        "gridPos": {"x": 0, "y": 24, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "darwin_semantic_memory_total_conversations",
+            "refId": "A",
+            "format": "table"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "KEC Analysis Duration",
+        "type": "graph",
+        "gridPos": {"x": 12, "y": 24, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "darwin_kec_analysis_duration_seconds",
+            "legendFormat": "{{dataset_id}}",
+            "refId": "A"
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "title": "Continuous Learning Metrics",
+        "type": "graph",
+        "gridPos": {"x": 0, "y": 32, "w": 12, "h": 8},
+        "targets": [
+          {
+            "expr": "darwin_continuous_learning_total_interactions",
+            "legendFormat": "Total Interactions",
+            "refId": "A"
+          },
+          {
+            "expr": "darwin_continuous_learning_trainings_performed",
+            "legendFormat": "Trainings Performed",
+            "refId": "B"
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "title": "Embedding Cache Hit Rate",
+        "type": "gauge",
+        "gridPos": {"x": 12, "y": 32, "w": 6, "h": 8},
+        "targets": [
+          {
+            "expr": "darwin_embedding_cache_hit_rate",
+            "refId": "A"
+          }
+        ],
+        "options": {
+          "thresholds": [
+            {"value": 0, "color": "red"},
+            {"value": 0.5, "color": "yellow"},
+            {"value": 0.8, "color": "green"}
+          ]
+        }
+      },
+      {
+        "id": 11,
+        "title": "GPU Memory Usage",
+        "type": "graph",
+        "gridPos": {"x": 18, "y": 32, "w": 6, "h": 8},
+        "targets": [
+          {
+            "expr": "darwin_gpu_memory_usage_percent",
+            "legendFormat": "GPU {{gpu_id}}",
+            "refId": "A"
+          }
+        ]
+      }
+    ],
+    "refresh": "10s",
+    "schemaVersion": 36,
+    "version": 1
+  }
+}
+

@@ -1,0 +1,245 @@
+
+================================================================================
+EXECUTIVE SUMMARY
+================================================================================
+
+Total samples: 3181
+  Train: 2226 (70.0%)
+  Val: 477 (15.0%)
+  Test: 478 (15.0%)
+
+Missing data rates:
+  fu: 49.3%
+  vd: 65.1%
+  clearance: 67.9%
+
+** KEY FINDINGS **
+
+Complete cases: 20 (0.6%)
+⚠️ CRITICAL: Very few complete cases (<10%)
+   This will make modeling challenging.
+
+Outlier rates (IQR method):
+  fu: 10.2%
+  vd: 12.3%
+  clearance: 0.0%
+
+** RECOMMENDATIONS **
+• Consider advanced imputation methods (MICE, KNN)
+• fu is highly skewed - log transform recommended
+• vd is highly skewed - log transform recommended
+• clearance is highly skewed - log transform recommended
+
+================================================================================
+
+================================================================================
+1. MISSING DATA ANALYSIS
+================================================================================
+
+  fu: 1567 (49.3%)
+  vd: 2070 (65.1%)
+  clearance: 2161 (67.9%)
+
+
+Missing patterns:
+  fu=Present vd=Missing clearance=Missing: 1075 (33.8%)
+  fu=Missing vd=Present clearance=Missing: 1068 (33.6%)
+  fu=Present vd=Missing clearance=Present: 501 (15.7%)
+  fu=Missing vd=Missing clearance=Present: 494 (15.5%)
+  fu=Present vd=Present clearance=Present: 20 (0.6%)
+  fu=Present vd=Present clearance=Missing: 18 (0.6%)
+  fu=Missing vd=Present clearance=Present: 5 (0.2%)
+
+
+** Little's MCAR Test **
+Testing if data is Missing Completely At Random (MCAR)
+  Chi-square statistic: 6608.9492
+  p-value: 0.0000
+  → Conclusion: Reject MCAR (p < 0.05)
+    Data likely MAR or MNAR - missingness is systematic
+
+================================================================================
+2. OUTLIER DETECTION
+================================================================================
+
+
+** FU **
+  Samples: 1614
+  Range: [0.0005, 0.8882]
+  IQR outliers: 164 (10.2%)
+    Bounds: [-0.1867, 0.3490]
+  Z-score outliers (|Z|>3): 46 (2.9%)
+  ⚠️ WARNING: High outlier rate (10.2%)
+
+** VD **
+  Samples: 1111
+  Range: [0.0100, 700.0000]
+  IQR outliers: 137 (12.3%)
+    Bounds: [-3.5700, 6.7500]
+  Z-score outliers (|Z|>3): 3 (0.3%)
+  ⚠️ WARNING: High outlier rate (12.3%)
+
+** CLEARANCE **
+  Samples: 1020
+  Range: [3.0000, 150.0000]
+  IQR outliers: 0 (0.0%)
+    Bounds: [-87.5613, 161.2688]
+  Z-score outliers (|Z|>3): 0 (0.0%)
+
+================================================================================
+3. DISTRIBUTION ANALYSIS
+================================================================================
+
+
+** FU **
+  Mean: 0.1193
+  Median: 0.0457
+  Std: 0.1674
+  Min: 0.0005
+  Max: 0.8882
+
+  Normality test (D'Agostino-Pearson):
+    Statistic: 683.9343
+    p-value: 0.0000
+    → Distribution is non-normal
+
+  Skewness: 2.1303
+    → Right-skewed (long tail on right)
+  Kurtosis: 4.3627
+    → Leptokurtic (heavy tails)
+
+** VD **
+  Mean: 4.0977
+  Median: 0.9500
+  Std: 22.4973
+  Min: 0.0100
+  Max: 700.0000
+
+  Normality test (D'Agostino-Pearson):
+    Statistic: 2851.3243
+    p-value: 0.0000
+    → Distribution is non-normal
+
+  Skewness: 27.0297
+    → Right-skewed (long tail on right)
+  Kurtosis: 824.0862
+    → Leptokurtic (heavy tails)
+
+  After log1p transform:
+    Skewness: 1.5467
+    ✓ Log transform improves symmetry
+
+** CLEARANCE **
+  Mean: 44.6307
+  Median: 19.9500
+  Std: 50.6017
+  Min: 3.0000
+  Max: 150.0000
+
+  Normality test (D'Agostino-Pearson):
+    Statistic: 151.1992
+    p-value: 0.0000
+    → Distribution is non-normal
+
+  Skewness: 1.1452
+    → Right-skewed (long tail on right)
+  Kurtosis: -0.1551
+    → Approximately mesokurtic (normal-like)
+
+  After log1p transform:
+    Skewness: 0.0904
+    ✓ Log transform improves symmetry
+
+================================================================================
+4. DATA LEAKAGE CHECK
+================================================================================
+
+Train-Val overlap: 0 molecules
+Train-Test overlap: 0 molecules
+Val-Test overlap: 0 molecules
+
+✓ No data leakage detected
+
+** Statistical Comparison of Splits **
+
+FU:
+  Train: mean=0.1230, std=0.1688
+  Val:   mean=0.1061, std=0.1673
+  Test:  mean=0.1149, std=0.1606
+
+  KS test (Train vs Val): p=0.0176
+  KS test (Train vs Test): p=0.2161
+  ⚠️ Distributions differ significantly (p<0.05)
+
+VD:
+  Train: mean=4.5668, std=26.4825
+  Val:   mean=2.6402, std=6.8066
+  Test:  mean=3.3725, std=7.4749
+
+  KS test (Train vs Val): p=0.0652
+  KS test (Train vs Test): p=0.6756
+  ✓ Distributions are similar (p>0.05)
+
+CLEARANCE:
+  Train: mean=43.3541, std=49.8271
+  Val:   mean=48.5745, std=52.8322
+  Test:  mean=46.6443, std=51.9717
+
+  KS test (Train vs Val): p=0.3183
+  KS test (Train vs Test): p=0.3930
+  ✓ Distributions are similar (p>0.05)
+
+================================================================================
+5. STRATIFICATION VALIDATION
+================================================================================
+
+
+** Train **
+  Total samples: 2226
+  Unique patterns: 7
+
+  Top 5 patterns:
+    1. fu=P vd=M clearance=M: 752 (33.8%)
+    2. fu=M vd=P clearance=M: 747 (33.6%)
+    3. fu=P vd=M clearance=P: 351 (15.8%)
+    4. fu=M vd=M clearance=P: 346 (15.5%)
+    5. fu=P vd=P clearance=P: 14 (0.6%)
+
+** Val **
+  Total samples: 477
+  Unique patterns: 7
+
+  Top 5 patterns:
+    1. fu=P vd=M clearance=M: 161 (33.8%)
+    2. fu=M vd=P clearance=M: 160 (33.5%)
+    3. fu=P vd=M clearance=P: 75 (15.7%)
+    4. fu=M vd=M clearance=P: 74 (15.5%)
+    5. fu=P vd=P clearance=P: 3 (0.6%)
+
+** Test **
+  Total samples: 478
+  Unique patterns: 7
+
+  Top 5 patterns:
+    1. fu=P vd=M clearance=M: 162 (33.9%)
+    2. fu=M vd=P clearance=M: 161 (33.7%)
+    3. fu=P vd=M clearance=P: 75 (15.7%)
+    4. fu=M vd=M clearance=P: 74 (15.5%)
+    5. fu=P vd=P clearance=P: 3 (0.6%)
+
+** Balance Check **
+Chi-square test for pattern distribution:
+  Chi2 = 0.4736, p = 1.0000
+  ✓ Pattern distribution is balanced (p>0.05)
+
+================================================================================
+6. CORRELATION ANALYSIS
+================================================================================
+
+Pearson correlation matrix:
+                 fu        vd  clearance
+fu         1.000000 -0.152098  -0.131148
+vd        -0.152098  1.000000   0.082380
+clearance -0.131148  0.082380   1.000000
+
+** High correlations (|r| > 0.5) **

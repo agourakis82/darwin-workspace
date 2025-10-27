@@ -1,0 +1,178 @@
+# KEC-PINN Configuration File
+# Knowledge-Enhanced Evidential Physics-Informed Neural Network
+
+# Data Configuration
+data:
+  input_dir: "data/processed"
+  output_dir: "data/embeddings"
+  pk_train_file: "data/processed/pk_train.csv"
+  pk_val_file: "data/processed/pk_val.csv"
+  pk_test_file: "data/processed/pk_test.csv"
+  smiles_column: "SMILES"
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+  stratify_by_missingness: true
+  random_seed: 42
+
+# Molecular Encoding Configuration
+encoding:
+  chemberta:
+    model_name: "seyonec/ChemBERTa-zinc-base-v1"
+    embedding_dim: 768
+    max_length: 512
+    batch_size: 64
+    cache_embeddings: true
+  
+  gin:
+    node_features: 9
+    edge_features: 3
+    hidden_dim: 128
+    output_dim: 256
+    num_layers: 3
+    pooling: "mean"
+  
+  kec_topological:
+    output_dim: 10
+    features:
+      - "BertzCT"           # Complexity (Entropy)
+      - "NumRotatableBonds" # Flexibility (Entropy)
+      - "NumAromaticRings"  # Rigidity (Curvature)
+      - "FractionCsp3"      # Saturation (Curvature)
+      - "BalabanJ"          # Connectivity (Coherence)
+      - "Chi0"              # Symmetry (Coherence)
+      - "MolLogP"           # PK-relevant
+      - "TPSA"              # PK-relevant
+      - "NumHDonors"        # PK-relevant
+      - "NumHAcceptors"     # PK-relevant
+
+# Model Architecture
+model:
+  input_dim: 1038  # 768 (ChemBERTa) + 256 (GIN) + 10 (KEC) + 4 (molecular properties)
+  attention:
+    d_model: 1038
+    nhead: 8
+    dim_feedforward: 2048
+    dropout: 0.1
+    output_dim: 519  # d_model // 2
+  
+  shared_encoder:
+    hidden_dims: [256, 128]
+    dropout: 0.1
+  
+  evidential_heads:
+    input_dim: 128
+    hidden_dim: 64
+    output_params: 4  # γ, ν, α, β
+
+# Loss Configuration
+loss:
+  alpha: 1.0  # Data loss weight
+  beta_initial: 0.0  # Physics loss weight (Phase 1)
+  beta_final: 0.01   # Physics loss weight (Phase 2-3)
+  lambda_reg: 0.01   # Evidential regularization
+  
+  physics_constraints:
+    fu_bounds: [0.0, 1.0]
+    vd_min: 0.01  # L/kg
+    cl_max: 1500.0  # mL/min/kg (hepatic blood flow)
+    cl_vd_ratio_max: 10.0
+
+# Training Configuration - Phase 1 (Warm-up)
+training_phase1:
+  epochs: 50
+  batch_size: 64
+  learning_rate:
+    chemberta: 1.0e-5
+    others: 5.0e-4
+  weight_decay: 0.01
+  early_stopping_patience: 15
+  checkpoint_dir: "checkpoints/phase1"
+  log_every: 10
+
+# Training Configuration - Phase 2 (Physics Integration)
+training_phase2:
+  epochs: 100
+  batch_size: 64
+  learning_rate: 1.0e-4
+  weight_decay: 0.01
+  scheduler:
+    type: "CosineAnnealingLR"
+    T_max: 100
+    eta_min: 1.0e-6
+  gradient_clipping:
+    max_norm: 1.0
+  beta_curriculum:
+    start_epoch: 1
+    end_epoch: 80
+    start_value: 0.0
+    end_value: 0.01
+  checkpoint_dir: "checkpoints/phase2"
+  log_every: 10
+
+# Training Configuration - Phase 3 (Fine-tuning)
+training_phase3:
+  epochs: 100
+  batch_size: 64
+  learning_rate: 1.0e-5
+  weight_decay: 0.01
+  scheduler:
+    type: "ReduceLROnPlateau"
+    mode: "min"
+    factor: 0.5
+    patience: 10
+  early_stopping_patience: 20
+  checkpoint_dir: "checkpoints/phase3"
+  log_every: 10
+
+# Hyperparameter Optimization (Optuna)
+optuna:
+  n_trials: 50
+  study_name: "kec_pinn_optimization"
+  storage: "sqlite:///optuna_studies.db"
+  search_space:
+    dropout: [0.1, 0.2, 0.3]
+    learning_rate: [1.0e-6, 1.0e-5, 5.0e-5]
+    beta: [0.005, 0.01, 0.02]
+
+# Evaluation Configuration
+evaluation:
+  metrics:
+    - "r2_score"
+    - "mae"
+    - "rmse"
+    - "ece"  # Expected Calibration Error
+  uncertainty_quantification:
+    compute_epistemic: true
+    compute_aleatoric: true
+  physics_validation:
+    check_constraints: true
+    compute_residuals: true
+  output_dir: "results/kec_pinn"
+
+# Weights & Biases Configuration
+wandb:
+  project: "kec-pinn-pbpk"
+  entity: null  # Set your W&B username
+  name: "kec-pinn-experiment"
+  tags:
+    - "pbpk"
+    - "evidential-dl"
+    - "physics-informed"
+    - "chemberta"
+  log_model: true
+  log_gradients: true
+
+# Reproducibility
+reproducibility:
+  seed: 42
+  deterministic: true
+  benchmark: false
+
+# Hardware Configuration
+hardware:
+  device: "cuda"  # "cuda" or "cpu"
+  mixed_precision: true  # FP16 training
+  num_workers: 4
+  pin_memory: true
+

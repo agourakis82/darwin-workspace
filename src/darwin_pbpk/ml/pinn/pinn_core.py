@@ -19,6 +19,8 @@ class PINNConfig:
     predict_vd: bool = True
     predict_cl: bool = True
     dropout: float = 0.2
+    loss_fn: str = 'mse'  # 'mse' or 'huber'
+    huber_delta: float = 1.0  # Delta for Huber loss
     
     def __post_init__(self):
         if self.hidden_dims is None:

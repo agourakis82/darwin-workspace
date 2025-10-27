@@ -1,0 +1,10 @@
+{
+  "param": "vd",
+  "train_samples": 788,
+  "val_samples": 166,
+  "best_val_loss": 0.0,
+  "best_epoch": 1,
+  "r2": -0.0977882172260005,
+  "mae": 3.6665821075439453,
+  "rmse": 9.458824157714844
+}

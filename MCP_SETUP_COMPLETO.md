@@ -27,7 +27,7 @@ Os MCPs do Darwin e filesystem não estavam rodando no Cursor. Os seguintes prob
 ### 1. Darwin Backend ✅
 - **Status**: Rodando na porta 8090
 - **Health**: Operacional
-- **ChromaDB**: Conectado (porta 8000)
+- **Qdrant Vector DB**: Conectado (portas 6333/6334)
 - **Endpoint**: `http://localhost:8090`
 
 ```bash
@@ -177,10 +177,14 @@ cd /home/agourakis82/workspace/kec-biomaterials-scaffolds/darwin/backend
 ./start_darwin_backend.sh
 ```
 
-### Se o ChromaDB parar:
+### Se o Qdrant parar:
 ```bash
-cd /home/agourakis82/workspace/kec-biomaterials-scaffolds/infra/docker-compose
-docker compose -f docker-compose.local.yml up -d vectordb
+# Opção 1: Iniciar container existente
+docker start darwin-qdrant
+
+# Opção 2: Usar docker-compose
+cd /home/agourakis82/workspace/kec-biomaterials-scaffolds/darwin
+docker compose up -d qdrant
 ```
 
 ### Limpar cache do npx novamente:
@@ -191,4 +195,5 @@ rm -rf ~/.npm/_npx
 ---
 
 **Tudo pronto! Reinicie o Cursor para começar a usar os MCPs! 🎊**
+
 

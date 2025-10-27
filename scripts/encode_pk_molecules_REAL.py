@@ -76,7 +76,7 @@ def encode_pk_dataset(
         logger.info("="*80)
         
         # Carregar CSV
-        csv_path = input_dir / f"{split}.csv"
+        csv_path = input_dir / f"pk_{split}.csv"
         if not csv_path.exists():
             logger.warning(f"⚠️  {csv_path} não encontrado, pulando...")
             continue
@@ -126,7 +126,7 @@ def encode_pk_dataset(
 
 def main():
     # Paths
-    data_dir = Path("data/multitask")
+    data_dir = Path("data/processed")
     output_dir = Path("data/encoded_REAL")
     
     # Check if prepared data exists
