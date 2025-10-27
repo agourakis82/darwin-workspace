@@ -19,7 +19,7 @@ grpcio-reflection==1.60.0
 protobuf==4.25.1
 
 # Apache Pulsar (Event-Driven)
-pulsar-client==3.4.0
+pulsar-client==3.8.0
 
 # Kubernetes Integration
 kubernetes==28.1.0

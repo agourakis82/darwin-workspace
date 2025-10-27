@@ -81,7 +81,7 @@ prometheus-fastapi-instrumentator==6.1.0
 # =====================================
 # EVENT STREAMING
 # =====================================
-pulsar-client==3.4.0
+pulsar-client==3.8.0
 
 # =====================================
 # CACHING & STORAGE
