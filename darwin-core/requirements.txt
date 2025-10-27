@@ -46,7 +46,7 @@ torch==2.1.2
 nomic[local]==2.0.0  # nomic-embed-text-v1.5
 
 # GPU Acceleration
-cupy-cuda11x==12.3.0  # Para CUDA 11.x
+cupy-cuda11x==13.6.0  # Para CUDA 11.x
 # cupy-cuda12x==12.3.0  # Para CUDA 12.x (alternativa)
 
 # Vector Search
