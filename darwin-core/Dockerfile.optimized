@@ -5,7 +5,7 @@
 # ============================================
 # Stage 1: Build gRPC Protos
 # ============================================
-FROM python:3.11-slim as proto-builder
+FROM python:3.14-slim as proto-builder
 
 RUN pip install --no-cache-dir grpcio-tools==1.60.0 protobuf==4.25.2
 
@@ -28,7 +28,7 @@ RUN mkdir -p app/protos && \
 # ============================================
 # Stage 2: Build Python Dependencies
 # ============================================
-FROM python:3.11-slim as deps-builder
+FROM python:3.14-slim as deps-builder
 
 # Install build dependencies
 RUN apt-get update && apt-get install -y \
@@ -50,7 +50,7 @@ RUN pip install --user --no-cache-dir --no-warn-script-location \
 # ============================================
 # Stage 3: Runtime Image
 # ============================================
-FROM python:3.11-slim
+FROM python:3.14-slim
 
 # Install runtime dependencies
 RUN apt-get update && apt-get install -y \
