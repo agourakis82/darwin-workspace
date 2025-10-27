@@ -9,7 +9,7 @@ pydantic==2.5.3
 pydantic-settings==2.1.0
 
 # HTTP Clients
-httpx[http2]==0.26.0
+httpx[http2]==0.28.1
 # Note: http3 removed per technical review - use HTTP/2, proxy handles HTTP/3
 
 # gRPC (HTTP/2)

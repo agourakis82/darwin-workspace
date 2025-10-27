@@ -12,7 +12,7 @@ pydantic-settings==2.1.0
 python-multipart==0.0.6
 
 # HTTP Clients
-httpx[http2]==0.26.0
+httpx[http2]==0.28.1
 
 # gRPC (HTTP/2)
 grpcio==1.60.0
