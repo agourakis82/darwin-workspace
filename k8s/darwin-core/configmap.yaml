@@ -1,0 +1,57 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: darwin-config
+  namespace: darwin
+  labels:
+    app: darwin-core
+data:
+  # Environment
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "INFO"
+  PYTHONUNBUFFERED: "1"
+  
+  # Network
+  HOST: "0.0.0.0"
+  PORT: "8000"
+  GRPC_PORT: "50051"
+  
+  # Features (RAG++, KEC 3.0, Agentic)
+  ENABLE_RAG_PLUS: "true"
+  ENABLE_KEC_3_GPU: "true"
+  ENABLE_AGENTIC: "true"
+  ENABLE_MULTI_AI: "true"
+  
+  # Vector DB - Qdrant (RAG++)
+  QDRANT_HOST: "qdrant-service.darwin-rag.svc.cluster.local"
+  QDRANT_PORT: "6333"
+  QDRANT_COLLECTION: "darwin_semantic_memory_v2"
+  QDRANT_USE_HYBRID: "true"
+  
+  # Cache - Redis
+  REDIS_HOST: "redis-service.darwin-rag.svc.cluster.local"
+  REDIS_PORT: "6379"
+  REDIS_DB: "0"
+  
+  # LLMs - Ollama (local models)
+  OLLAMA_URL: "http://ollama-service.darwin-rag.svc.cluster.local:11434"
+  OLLAMA_MODEL: "qwen2.5-coder:7b"
+  
+  # Embeddings (RAG++)
+  EMBEDDING_MODEL: "nomic-embed-text-v1.5"
+  EMBEDDING_DIMENSION: "768"
+  EMBEDDING_MAX_LENGTH: "8192"
+  
+  # CORS
+  CORS_ENABLED: "true"
+  CORS_ORIGINS: '["https://darwin.agourakis.med.br", "https://chatgpt.com", "http://localhost:3000"]'
+  
+  # OpenTelemetry
+  OTEL_ENABLED: "true"
+  OTEL_SERVICE_NAME: "darwin-core"
+  
+  # Kubernetes
+  K8S_NAMESPACE: "darwin"
+  K8S_IN_CLUSTER: "true"
+

@@ -1,0 +1,90 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: darwin-core
+  namespace: darwin
+  labels:
+    app: darwin-core
+    version: v2025.1.0
+spec:
+  replicas: 1  # Começar com 1 para testar
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: darwin-core
+  template:
+    metadata:
+      labels:
+        app: darwin-core
+        version: v2025.1.0
+    spec:
+      # Usar imagem local (sem pull de registry)
+      containers:
+      - name: darwin-core
+        image: darwin-core:latest
+        imagePullPolicy: Never  # Usar imagem local
+        
+        ports:
+        - name: http
+          containerPort: 8090  # Porta da imagem existente
+          protocol: TCP
+        - name: grpc
+          containerPort: 50051
+          protocol: TCP
+        
+        envFrom:
+        - configMapRef:
+            name: darwin-config
+        - secretRef:
+            name: darwin-secrets
+        
+        env:
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "2Gi"
+          limits:
+            cpu: "4000m"
+            memory: "8Gi"
+        
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8090
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          timeoutSeconds: 10
+          failureThreshold: 3
+        
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8090
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        
+        volumeMounts:
+        - name: cache
+          mountPath: /cache
+      
+      volumes:
+      - name: cache
+        emptyDir:
+          sizeLimit: 1Gi
+

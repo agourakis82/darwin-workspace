@@ -1,0 +1,80 @@
+# ==================================================================
+# Darwin Core - Values para Ambiente de PRODUÇÃO
+# ==================================================================
+
+replicaCount: 2
+
+image:
+  repository: ghcr.io/seu-usuario/darwin-core
+  tag: "2025.1.0"
+  pullPolicy: Always
+
+imagePullSecrets:
+  - name: ghcr-secret
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 75
+
+resources:
+  requests:
+    cpu: "4"
+    memory: "8Gi"
+  limits:
+    cpu: "16"
+    memory: "32Gi"
+
+config:
+  logLevel: "INFO"
+  otelEnabled: "true"
+  requestTimeout: "600"
+
+persistence:
+  enabled: true
+  storageClass: "fast-ssd"
+  size: 100Gi
+
+service:
+  type: ClusterIP
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: "nlb"
+
+ingress:
+  enabled: true
+  className: "nginx"
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+  hosts:
+    - host: darwin.agourakis.med.br
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: darwin-tls
+      hosts:
+        - darwin.agourakis.med.br
+
+serviceMonitor:
+  enabled: true
+  namespace: monitoring
+  interval: 15s
+
+# Affinity para distribuir pods em diferentes nós
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app
+                operator: In
+                values:
+                  - darwin-core
+          topologyKey: kubernetes.io/hostname
+

@@ -1,0 +1,165 @@
+# ==================================================================
+# Darwin Core 2025 - Helm Chart Values
+# ==================================================================
+
+# Imagem do Darwin Core
+image:
+  repository: darwin-core
+  tag: "2025.1.0"
+  pullPolicy: IfNotPresent
+  # Para GHCR, use: ghcr.io/seu-usuario/darwin-core
+  
+imagePullSecrets: []
+# - name: ghcr-secret
+
+# Réplicas
+replicaCount: 1
+
+# Autoscaling
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 75
+  targetMemoryUtilizationPercentage: 80
+
+# Recursos
+resources:
+  requests:
+    cpu: "2"
+    memory: "4Gi"
+  limits:
+    cpu: "8"
+    memory: "16Gi"
+
+# Health checks
+livenessProbe:
+  enabled: true
+  httpGet:
+    path: /health
+    port: 8090
+  initialDelaySeconds: 60
+  periodSeconds: 30
+  timeoutSeconds: 10
+  failureThreshold: 3
+
+readinessProbe:
+  enabled: true
+  httpGet:
+    path: /health
+    port: 8090
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+
+# Service
+service:
+  type: ClusterIP
+  port: 8090
+  grpcPort: 50051
+  annotations: {}
+
+# Ingress
+ingress:
+  enabled: false
+  className: "nginx"
+  annotations: {}
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    # nginx.ingress.kubernetes.io/ssl-redirect: "true"
+  hosts:
+    - host: darwin.agourakis.med.br
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+    # - secretName: darwin-tls
+    #   hosts:
+    #     - darwin.agourakis.med.br
+
+# Persistent Volume
+persistence:
+  enabled: true
+  storageClass: "local-path"
+  accessMode: ReadWriteOnce
+  size: 50Gi
+  mountPath: /data
+
+# Configurações da aplicação
+config:
+  # Logging
+  logLevel: "INFO"
+  
+  # URLs de serviços externos (dentro do cluster)
+  qdrantUrl: "http://qdrant.darwin-rag.svc.cluster.local:6333"
+  redisUrl: "redis://redis.darwin-rag.svc.cluster.local:6379"
+  ollamaUrl: "http://ollama.darwin-rag.svc.cluster.local:11434"
+  
+  # Timeouts
+  requestTimeout: "300"
+  
+  # Modelos
+  embeddingModel: "sentence-transformers/all-MiniLM-L6-v2"
+  llmModel: "mistral:latest"
+  
+  # RAG++
+  ragEnabled: "true"
+  ragCollectionName: "darwin_knowledge"
+  
+  # KEC 3.0
+  kecGpuEnabled: "true"
+  
+  # OpenTelemetry
+  otelEnabled: "true"
+  otelEndpoint: "http://jaeger:4317"
+
+# Secrets (valores serão sobrescritos via --set ou secrets externos)
+secrets:
+  # API Keys (exemplo - NÃO commitar valores reais)
+  openaiApiKey: "sk-..."
+  noaaApiKey: "..."
+  nasaApiKey: "..."
+  darwinApiToken: "darwin-secret-token-change-me"
+
+# Service Account
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+# Pod annotations
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "8090"
+  prometheus.io/path: "/metrics"
+
+# Pod security context
+podSecurityContext:
+  fsGroup: 1000
+
+# Container security context
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  capabilities:
+    drop:
+    - ALL
+  readOnlyRootFilesystem: false
+  allowPrivilegeEscalation: false
+
+# Node selector
+nodeSelector: {}
+
+# Tolerations
+tolerations: []
+
+# Affinity
+affinity: {}
+
+# Prometheus ServiceMonitor
+serviceMonitor:
+  enabled: false
+  namespace: monitoring
+  interval: 30s
+  scrapeTimeout: 10s
+

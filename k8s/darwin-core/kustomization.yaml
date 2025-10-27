@@ -1,0 +1,42 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Namespace para todos os recursos
+namespace: darwin
+
+# Recursos a aplicar (ordem importa)
+resources:
+- namespace.yaml
+- configmap.yaml
+- secrets.yaml
+- deployment.yaml
+- service.yaml
+
+# Labels comuns a todos os recursos
+commonLabels:
+  project: darwin-core-2025
+  managed-by: kustomize
+
+# Annotations comuns
+commonAnnotations:
+  managed-by: "darwin-k8s-redeploy"
+  version: "2025.1.0"
+
+# Images (para substituição fácil de tags)
+images:
+- name: ghcr.io/agourakis82/darwin-core
+  newTag: latest  # Mudar para versão específica em prod
+
+# ConfigMapGenerator (se quiser gerar ConfigMap dinamicamente)
+# configMapGenerator:
+# - name: darwin-config
+#   literals:
+#   - ENVIRONMENT=production
+
+# SecretGenerator (NUNCA commitar secrets reais!)
+# secretGenerator:
+# - name: darwin-secrets
+#   literals:
+#   - DARWIN_API_TOKEN=placeholder
+

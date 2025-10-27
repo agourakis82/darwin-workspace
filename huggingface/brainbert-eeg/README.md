@@ -1,3 +1,15 @@
+---
+title: BrainBERT-EEG
+emoji: 🧠
+colorFrom: blue
+colorTo: purple
+sdk: gradio
+sdk_version: 4.44.0
+app_file: app.py
+pinned: false
+license: mit
+---
+
 # 🧠 BrainBERT-EEG: Transformer for EEG Signal Classification
 
 **Transformer-based model for electroencephalography (EEG) signal analysis**

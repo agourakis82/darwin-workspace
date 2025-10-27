@@ -179,6 +179,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Register MCP and Custom GPT API routers (Darwin 2025 K8s Redeploy)
+try:
+    from .api.mcp_router import router as mcp_router_v2
+    from .api.gpt_endpoints import router as gpt_router
+    
+    app.include_router(mcp_router_v2)
+    app.include_router(gpt_router)
+    logger.info("✅ MCP and Custom GPT routers loaded (Darwin 2025)")
+except Exception as e:
+    logger.warning(f"⚠️ Failed to load MCP/GPT routers: {e}")
+
 # Exception handlers
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):

@@ -1,0 +1,58 @@
+name: CI - Test
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'darwin-core/**'
+      - '.github/workflows/ci-test.yml'
+  push:
+    branches: [ develop ]
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      
+      - name: Install dependencies
+        working-directory: darwin-core
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements-prod.txt
+          pip install pytest pytest-cov pytest-asyncio
+      
+      - name: Run linter
+        working-directory: darwin-core
+        run: |
+          pip install flake8 black isort
+          black --check app/
+          isort --check-only app/
+          flake8 app/ --count --select=E9,F63,F7,F82 --show-source --statistics
+      
+      - name: Run tests
+        working-directory: darwin-core
+        run: |
+          pytest tests/ -v --cov=app --cov-report=xml --cov-report=term
+        env:
+          QDRANT_URL: "http://localhost:6333"
+          REDIS_URL: "redis://localhost:6379"
+          OLLAMA_URL: "http://localhost:11434"
+          OPENAI_API_KEY: "test-key"
+      
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./darwin-core/coverage.xml
+          flags: unittests
+          name: codecov-umbrella
+

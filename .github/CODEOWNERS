@@ -1,20 +1,20 @@
-# Darwin Code Owners
-# ALL pull requests require approval from @agourakis82
+# Darwin Core - Code Owners
 
-# Default owner for everything
-* @agourakis82
+# Global owners
+* @agourakis
 
-# Critical plugins require extra review
-/darwin/backend/kec_unified_api/app/plugins/meta_discovery/ @agourakis82
-/darwin/backend/kec_unified_api/app/plugins/heliobiology/ @agourakis82
+# Helm charts
+/helm/ @agourakis
 
-# Security-critical files
-/darwin/backend/kec_unified_api/app/core/security.py @agourakis82
-/darwin/backend/kec_unified_api/app/routers/auth.py @agourakis82
-/darwin/SECURITY.md @agourakis82
-/darwin/REPOSITORY_SECURITY.md @agourakis82
+# GitHub Actions workflows
+/.github/workflows/ @agourakis
 
-# Infrastructure
-/darwin/deploy-to-gcp.sh @agourakis82
-/darwin/backend/Dockerfile* @agourakis82
-/.github/ @agourakis82
+# Darwin Core application
+/darwin-core/ @agourakis
+
+# Kubernetes manifests
+/k8s/ @agourakis
+
+# Documentation
+/docs/ @agourakis
+*.md @agourakis

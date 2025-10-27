@@ -1,0 +1,183 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: darwin-core
+  namespace: darwin
+  labels:
+    app: darwin-core
+    version: v2025.1.0
+    component: backend
+spec:
+  replicas: 2  # HA básico
+  revisionHistoryLimit: 3
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0  # Zero downtime
+  selector:
+    matchLabels:
+      app: darwin-core
+  template:
+    metadata:
+      labels:
+        app: darwin-core
+        version: v2025.1.0
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: "/metrics"
+    spec:
+      # ImagePullSecrets (se usando registry privado)
+      imagePullSecrets:
+      - name: ghcr-secret
+      
+      # Security context
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      
+      # Init containers (opcional - para wait dependencies)
+      initContainers:
+      - name: wait-for-qdrant
+        image: busybox:1.36
+        command: 
+        - sh
+        - -c
+        - |
+          echo "Waiting for Qdrant..."
+          until nc -z qdrant-service.darwin-rag.svc.cluster.local 6333; do
+            echo "Qdrant not ready, waiting..."
+            sleep 2
+          done
+          echo "Qdrant is ready!"
+      
+      - name: wait-for-redis
+        image: busybox:1.36
+        command:
+        - sh
+        - -c
+        - |
+          echo "Waiting for Redis..."
+          until nc -z redis-service.darwin-rag.svc.cluster.local 6379; do
+            echo "Redis not ready, waiting..."
+            sleep 2
+          done
+          echo "Redis is ready!"
+      
+      containers:
+      - name: darwin-core
+        image: ghcr.io/agourakis82/darwin-core:latest
+        imagePullPolicy: Always  # Mudar para IfNotPresent em prod
+        
+        ports:
+        - name: http
+          containerPort: 8000
+          protocol: TCP
+        - name: grpc
+          containerPort: 50051
+          protocol: TCP
+        
+        # Environment variables (ConfigMap + Secrets)
+        envFrom:
+        - configMapRef:
+            name: darwin-config
+        - secretRef:
+            name: darwin-secrets
+        
+        # Explicit env vars (se necessário)
+        env:
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        
+        # Resource limits (crítico para K8s scheduling)
+        resources:
+          requests:
+            cpu: "500m"      # 0.5 CPU
+            memory: "1Gi"     # 1GB RAM
+          limits:
+            cpu: "2000m"      # 2 CPUs
+            memory: "4Gi"     # 4GB RAM
+        
+        # Health checks (Kubernetes probes)
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+            scheme: HTTP
+          initialDelaySeconds: 60  # Aguardar startup
+          periodSeconds: 30
+          timeoutSeconds: 10
+          successThreshold: 1
+          failureThreshold: 3
+        
+        readinessProbe:
+          httpGet:
+            path: /api/v1/ready
+            port: 8000
+            scheme: HTTP
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          successThreshold: 1
+          failureThreshold: 3
+        
+        # Startup probe (para apps com startup lento)
+        startupProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 12  # 120s max startup time
+        
+        # Volume mounts (se necessário)
+        volumeMounts:
+        - name: cache
+          mountPath: /cache
+        - name: tmp
+          mountPath: /tmp
+      
+      # Volumes
+      volumes:
+      - name: cache
+        emptyDir:
+          sizeLimit: 1Gi
+      - name: tmp
+        emptyDir:
+          sizeLimit: 500Mi
+      
+      # Affinity rules (espalhar pods em nodes diferentes)
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              labelSelector:
+                matchExpressions:
+                - key: app
+                  operator: In
+                  values:
+                  - darwin-core
+              topologyKey: kubernetes.io/hostname
+      
+      # Tolerations (se tiver taints nos nodes)
+      # tolerations:
+      # - key: "workload"
+      #   operator: "Equal"
+      #   value: "darwin"
+      #   effect: "NoSchedule"
+

@@ -1,0 +1,61 @@
+name: Helm Lint
+
+on:
+  pull_request:
+    branches: [ main, develop ]
+    paths:
+      - 'helm/**'
+      - '.github/workflows/helm-lint.yml'
+  push:
+    branches: [ develop, main ]
+    paths:
+      - 'helm/**'
+
+jobs:
+  helm-lint:
+    name: Lint Helm Chart
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: 'v3.12.0'
+      
+      - name: Helm lint
+        run: |
+          helm lint ./helm/darwin-core
+          helm lint ./helm/darwin-core -f ./helm/darwin-core/values-dev.yaml
+          helm lint ./helm/darwin-core -f ./helm/darwin-core/values-prod.yaml
+      
+      - name: Helm template (dev)
+        run: |
+          helm template darwin-dev ./helm/darwin-core \
+            -f ./helm/darwin-core/values-dev.yaml \
+            --namespace darwin \
+            > /tmp/darwin-dev-manifests.yaml
+          echo "✅ Dev template generated"
+      
+      - name: Helm template (prod)
+        run: |
+          helm template darwin-prod ./helm/darwin-core \
+            -f ./helm/darwin-core/values-prod.yaml \
+            --namespace darwin \
+            > /tmp/darwin-prod-manifests.yaml
+          echo "✅ Prod template generated"
+      
+      - name: Validate K8s manifests
+        run: |
+          # Install kubeval
+          wget https://github.com/instrumenta/kubeval/releases/latest/download/kubeval-linux-amd64.tar.gz
+          tar xf kubeval-linux-amd64.tar.gz
+          sudo mv kubeval /usr/local/bin
+          
+          # Validate
+          kubeval --ignore-missing-schemas /tmp/darwin-dev-manifests.yaml
+          kubeval --ignore-missing-schemas /tmp/darwin-prod-manifests.yaml
+          echo "✅ Manifests validated"
+

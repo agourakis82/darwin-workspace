@@ -1,0 +1,99 @@
+name: CD - Deploy to K8s
+
+on:
+  workflow_run:
+    workflows: ["CD - Build & Push"]
+    types: [completed]
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Environment to deploy to'
+        required: true
+        default: 'dev'
+        type: choice
+        options:
+          - dev
+          - prod
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository_owner }}/darwin-core
+
+jobs:
+  deploy:
+    name: Deploy to Kubernetes
+    runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
+    environment: ${{ github.event.inputs.environment || 'dev' }}
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Install Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: 'v3.12.0'
+      
+      - name: Configure kubectl
+        uses: azure/k8s-set-context@v4
+        with:
+          method: kubeconfig
+          kubeconfig: ${{ secrets.KUBE_CONFIG }}
+      
+      - name: Create namespace
+        run: |
+          kubectl create namespace darwin --dry-run=client -o yaml | kubectl apply -f -
+      
+      - name: Create GHCR secret
+        run: |
+          kubectl create secret docker-registry ghcr-secret \
+            --docker-server=${{ env.REGISTRY }} \
+            --docker-username=${{ github.actor }} \
+            --docker-password=${{ secrets.GITHUB_TOKEN }} \
+            --namespace=darwin \
+            --dry-run=client -o yaml | kubectl apply -f -
+      
+      - name: Deploy with Helm (dev)
+        if: ${{ github.event.inputs.environment == 'dev' || github.event_name == 'workflow_run' }}
+        run: |
+          helm upgrade --install darwin-dev ./helm/darwin-core \
+            -f ./helm/darwin-core/values-dev.yaml \
+            --namespace darwin \
+            --set image.repository=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }} \
+            --set image.tag=latest \
+            --set secrets.openaiApiKey="${{ secrets.OPENAI_API_KEY }}" \
+            --set secrets.noaaApiKey="${{ secrets.NOAA_API_KEY }}" \
+            --set secrets.nasaApiKey="${{ secrets.NASA_API_KEY }}" \
+            --set secrets.darwinApiToken="${{ secrets.DARWIN_API_TOKEN }}" \
+            --wait \
+            --timeout 5m
+      
+      - name: Deploy with Helm (prod)
+        if: ${{ github.event.inputs.environment == 'prod' }}
+        run: |
+          helm upgrade --install darwin-prod ./helm/darwin-core \
+            -f ./helm/darwin-core/values-prod.yaml \
+            --namespace darwin \
+            --set image.repository=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }} \
+            --set image.tag=${{ github.sha }} \
+            --set secrets.openaiApiKey="${{ secrets.OPENAI_API_KEY }}" \
+            --set secrets.noaaApiKey="${{ secrets.NOAA_API_KEY }}" \
+            --set secrets.nasaApiKey="${{ secrets.NASA_API_KEY }}" \
+            --set secrets.darwinApiToken="${{ secrets.DARWIN_API_TOKEN }}" \
+            --wait \
+            --timeout 10m
+      
+      - name: Verify deployment
+        run: |
+          kubectl get pods -n darwin
+          kubectl get svc -n darwin
+          kubectl rollout status deployment/darwin-core -n darwin
+      
+      - name: Run smoke tests
+        run: |
+          POD_NAME=$(kubectl get pod -n darwin -l app=darwin-core -o jsonpath='{.items[0].metadata.name}')
+          kubectl exec -n darwin $POD_NAME -- curl -f http://localhost:8090/health || exit 1
+          echo "✅ Health check passed"
+
