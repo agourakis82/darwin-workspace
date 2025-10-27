@@ -1,0 +1,330 @@
+---
+# Namespace Darwin RAG
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: darwin-rag
+  labels:
+    name: darwin-rag
+    project: darwin-core-2025
+
+---
+# ConfigMap para configuração do RAG
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rag-config
+  namespace: darwin-rag
+data:
+  OLLAMA_URL: "http://ollama-service:11434"
+  QDRANT_HOST: "qdrant-service"
+  QDRANT_PORT: "6333"
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"
+  GENERATION_MODEL: "qwen2.5-coder:7b"
+  EMBEDDING_MODEL: "nomic-ai/nomic-embed-text-v1.5"
+  ENABLE_AGENTIC_RAG: "true"
+  ENABLE_GRAPH_RAG: "true"
+  ENABLE_HIPPO_RAG: "true"
+  ENABLE_R4: "true"
+  ENABLE_MULTIMODAL: "true"
+  ENABLE_RAGCACHE: "true"
+
+---
+# ===== REDIS DEPLOYMENT =====
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  namespace: darwin-rag
+  labels:
+    app: redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+      - name: redis
+        image: redis:7-alpine
+        command: ["redis-server", "--appendonly", "yes"]
+        ports:
+        - containerPort: 6379
+          name: redis
+        volumeMounts:
+        - name: redis-data
+          mountPath: /data
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          exec:
+            command:
+            - redis-cli
+            - ping
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          exec:
+            command:
+            - redis-cli
+            - ping
+          initialDelaySeconds: 5
+          periodSeconds: 5
+      volumes:
+      - name: redis-data
+        persistentVolumeClaim:
+          claimName: redis-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-service
+  namespace: darwin-rag
+  labels:
+    app: redis
+spec:
+  selector:
+    app: redis
+  ports:
+  - name: redis
+    port: 6379
+    targetPort: 6379
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: redis-pvc
+  namespace: darwin-rag
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+
+---
+# ===== QDRANT DEPLOYMENT =====
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qdrant
+  namespace: darwin-rag
+  labels:
+    app: qdrant
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: qdrant
+  template:
+    metadata:
+      labels:
+        app: qdrant
+    spec:
+      containers:
+      - name: qdrant
+        image: qdrant/qdrant:latest
+        ports:
+        - containerPort: 6333
+          name: http
+        - containerPort: 6334
+          name: grpc
+        volumeMounts:
+        - name: qdrant-storage
+          mountPath: /qdrant/storage
+        resources:
+          requests:
+            memory: "2Gi"
+            cpu: "500m"
+          limits:
+            memory: "4Gi"
+            cpu: "2000m"
+        env:
+        - name: QDRANT__SERVICE__HTTP_PORT
+          value: "6333"
+        - name: QDRANT__SERVICE__GRPC_PORT
+          value: "6334"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 6333
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 6333
+          initialDelaySeconds: 10
+          periodSeconds: 5
+      volumes:
+      - name: qdrant-storage
+        persistentVolumeClaim:
+          claimName: qdrant-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qdrant-service
+  namespace: darwin-rag
+  labels:
+    app: qdrant
+spec:
+  selector:
+    app: qdrant
+  ports:
+  - name: http
+    port: 6333
+    targetPort: 6333
+  - name: grpc
+    port: 6334
+    targetPort: 6334
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: qdrant-pvc
+  namespace: darwin-rag
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 20Gi
+
+---
+# ===== OLLAMA DEPLOYMENT =====
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama
+  namespace: darwin-rag
+  labels:
+    app: ollama
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ollama
+  template:
+    metadata:
+      labels:
+        app: ollama
+    spec:
+      containers:
+      - name: ollama
+        image: ollama/ollama:latest
+        ports:
+        - containerPort: 11434
+          name: http
+        volumeMounts:
+        - name: ollama-models
+          mountPath: /root/.ollama
+        resources:
+          requests:
+            memory: "4Gi"
+            cpu: "2000m"
+          limits:
+            memory: "16Gi"
+            cpu: "8000m"
+            # nvidia.com/gpu: "1"  # Descomentar se tiver GPU
+        env:
+        - name: OLLAMA_HOST
+          value: "0.0.0.0:11434"
+        - name: OLLAMA_ORIGINS
+          value: "*"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 11434
+          initialDelaySeconds: 60
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 11434
+          initialDelaySeconds: 30
+          periodSeconds: 10
+      volumes:
+      - name: ollama-models
+        persistentVolumeClaim:
+          claimName: ollama-pvc
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama-service
+  namespace: darwin-rag
+  labels:
+    app: ollama
+spec:
+  selector:
+    app: ollama
+  ports:
+  - name: http
+    port: 11434
+    targetPort: 11434
+  type: ClusterIP
+
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ollama-pvc
+  namespace: darwin-rag
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Gi  # Modelos LLM são grandes (qwen2.5-coder:7b ~4.7GB)
+
+---
+# Job para baixar modelos Ollama após deploy
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ollama-pull-models
+  namespace: darwin-rag
+spec:
+  ttlSecondsAfterFinished: 300
+  template:
+    metadata:
+      labels:
+        app: ollama-pull
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: pull
+        image: curlimages/curl:latest
+        command:
+        - sh
+        - -c
+        - |
+          echo "Aguardando Ollama estar pronto..."
+          sleep 30
+          
+          echo "Pulling qwen2.5-coder:7b..."
+          curl -X POST http://ollama-service:11434/api/pull -d '{"name":"qwen2.5-coder:7b"}' || true
+          
+          echo "Pulling nomic-embed-text..."
+          curl -X POST http://ollama-service:11434/api/pull -d '{"name":"nomic-embed-text"}' || true
+          
+          echo "Modelos baixados!"
+

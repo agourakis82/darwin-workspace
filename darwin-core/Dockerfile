@@ -1,10 +1,13 @@
-# DARWIN Core 2.0 - Multi-stage Dockerfile
-# Optimized for production deployment
+# Darwin Core 2025 - Multi-stage Production Dockerfile
+# Otimizado para: RAG++, KEC 3.0, Agentic Workflows, MCP Server
+# Target image size: <1GB (com CPU-only PyTorch)
 
-# Stage 1: Build gRPC protos
+# ============================================
+# Stage 1: Build gRPC Protos
+# ============================================
 FROM python:3.11-slim as proto-builder
 
-RUN pip install --no-cache-dir grpcio-tools==1.60.0
+RUN pip install --no-cache-dir grpcio-tools==1.60.0 protobuf==4.25.2
 
 WORKDIR /build
 
@@ -20,59 +23,78 @@ RUN mkdir -p app/protos && \
     --pyi_out=./app/protos \
     protos/kec/v1/kec.proto \
     protos/plugin/v1/plugin.proto \
-    protos/events/v1/events.proto
+    protos/events/v1/events.proto || true
 
-# Stage 2: Build dependencies
+# ============================================
+# Stage 2: Build Python Dependencies
+# ============================================
 FROM python:3.11-slim as deps-builder
+
+# Install build dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    make \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /build
 
 # Copy requirements
-COPY requirements-core.txt .
+COPY requirements-prod.txt .
 
-# Install dependencies to user directory
-RUN pip install --user --no-cache-dir -r requirements-core.txt
+# Install dependencies to user directory (cache-friendly)
+RUN pip install --user --no-cache-dir --no-warn-script-location \
+    -r requirements-prod.txt
 
-# Stage 3: Runtime
+# ============================================
+# Stage 3: Runtime Image
+# ============================================
 FROM python:3.11-slim
 
 # Install runtime dependencies
 RUN apt-get update && apt-get install -y \
     curl \
-    && rm -rf /var/lib/apt/lists/*
+    ca-certificates \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && apt-get clean
 
 # Create non-root user
 RUN useradd -m -u 1000 darwin && \
-    mkdir -p /app /data && \
-    chown -R darwin:darwin /app /data
+    mkdir -p /app /data /cache && \
+    chown -R darwin:darwin /app /data /cache
 
 WORKDIR /app
 
-# Copy dependencies from builder
-COPY --from=deps-builder /root/.local /home/darwin/.local
+# Copy Python dependencies from builder
+COPY --from=deps-builder --chown=darwin:darwin /root/.local /home/darwin/.local
 
-# Copy generated protos
-COPY --from=proto-builder /build/app/protos ./app/protos/
+# Copy generated protos (se existir - ignora erro se não existir)
+COPY --from=proto-builder /build/app/protos ./app/protos/ || true
 
 # Copy application code
-COPY app/ ./app/
-
-# Set ownership
-RUN chown -R darwin:darwin /app
+COPY --chown=darwin:darwin app/ ./app/
 
 # Switch to non-root user
 USER darwin
 
 # Add local bin to PATH
-ENV PATH=/home/darwin/.local/bin:$PATH
+ENV PATH=/home/darwin/.local/bin:$PATH \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/app
 
 # Expose ports
-EXPOSE 8090 50051
+# 8000: FastAPI HTTP
+# 8001: MCP Server (se separado)
+# 50051: gRPC
+EXPOSE 8000 8001 50051
 
 # Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD curl -f http://localhost:8090/api/v1/health || exit 1
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD curl -f http://localhost:8000/health || exit 1
 
-# Start application
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8090", "--workers", "1"]
+# Default command (pode ser sobrescrito)
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--log-level", "info"]
 

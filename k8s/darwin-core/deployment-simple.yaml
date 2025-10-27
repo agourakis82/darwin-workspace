@@ -1,0 +1,44 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: darwin-core
+  namespace: darwin
+  labels:
+    app: darwin-core
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: darwin-core
+  template:
+    metadata:
+      labels:
+        app: darwin-core
+    spec:
+      containers:
+      - name: darwin-core
+        image: darwin-core:2.0.12
+        imagePullPolicy: IfNotPresent
+        
+        ports:
+        - name: http
+          containerPort: 8090
+        - name: grpc
+          containerPort: 50051
+        
+        # Usar ConfigMap e Secrets criados
+        envFrom:
+        - configMapRef:
+            name: darwin-config
+        - secretRef:
+            name: darwin-secrets
+        
+        resources:
+          requests:
+            cpu: "500m"
+            memory: "2Gi"
+          limits:
+            cpu: "4000m"
+            memory: "8Gi"
+

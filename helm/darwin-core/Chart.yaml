@@ -1,0 +1,18 @@
+apiVersion: v2
+name: darwin-core
+description: Darwin Core 2025 - Scientific Analysis Platform with MCP & Custom GPT
+type: application
+version: 2025.1.0
+appVersion: "2025.1.0"
+keywords:
+  - darwin
+  - scientific-analysis
+  - mcp
+  - custom-gpt
+  - rag
+  - kubernetes
+home: https://github.com/agourakis/darwin-core
+maintainers:
+  - name: Demetrios Chiuratto Agourakis
+    email: agourakis@example.com
+
