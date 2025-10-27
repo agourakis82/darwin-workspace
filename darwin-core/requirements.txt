@@ -130,7 +130,7 @@ httpx==0.26.0  # For testing async
 
 # Linting
 ruff==0.1.13
-black==23.12.1
+black==25.9.0
 mypy==1.8.0
 
 # Type stubs
