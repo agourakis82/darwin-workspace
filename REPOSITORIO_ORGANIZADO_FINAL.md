@@ -31,7 +31,7 @@
 - ✅ **.gitignore aprimorado** com padrões para Python, Node, Docker, K8s, dados científicos
 
 ### Phase 3: Metadados Científicos ✅
-- ✅ **CITATION.cff** - Metadados completos com ORCIDs (0000-0002-8596-5097)
+- ✅ **CITATION.cff** - Metadados completos com ORCIDs (0009-0001-8671-8878)
 - ✅ **codemeta.json** - Metadados de software completos
 - ✅ **.zenodo.json** - Pronto para registro DOI no Zenodo
 

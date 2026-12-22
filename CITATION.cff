@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: Agourakis
     given-names: Demetrios Chiuratto
-    orcid: "https://orcid.org/0000-0002-8596-5097"
+    orcid: "https://orcid.org/0009-0001-8671-8878"
     email: demetrios@agourakis.med.br
     affiliation: "Independent Researcher"
   - family-names: Chiuratto Agourakis
@@ -47,7 +47,7 @@ preferred-citation:
   authors:
     - family-names: Agourakis
       given-names: Demetrios Chiuratto
-      orcid: "https://orcid.org/0000-0002-8596-5097"
+      orcid: "https://orcid.org/0009-0001-8671-8878"
     - family-names: Chiuratto Agourakis
       given-names: Dionisio
   year: 2025
